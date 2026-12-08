@@ -190,11 +190,17 @@ def demo():
     days, index, attention, checks, removals = build_days(rows)
     merged = [r for r in rows if r["pr"]]
     files = ["plan.md"] + [f"specs/day-{d:02d}-{slug(d)}.md" for d in DAYS]
-    verification = [dict(number=r["pr"], day=r["day"], kind=r["kind"],
+    # Hours open: a spec change waits on review, a close on its replay; one tooling PR beside them.
+    hours = dict(spec=5.5, code=3.25, close=20.0, other=0.75)
+    verification = [dict(number=r["pr"], day=r["day"], kind=r["kind"], step=r["kind"],
+                         hours=hours.get(r["kind"], 1.0) + (r["pr"] % 3) * 0.5,
                          breaks="none" if r["kind"] == "spec" else "recorded",
                          pushes=2 if r["kind"] == "code" else 1, failed=1 if r["kind"] == "code" else 0,
                          failed_in=["unit"] if r["kind"] == "code" else [])
                     for r in merged]
+    verification.append(dict(number=max(r["pr"] for r in merged) + 1, day=None, kind="other", step="tooling",
+                             hours=0.75, breaks="recorded", pushes=1, failed=0, failed_in=[]))
+
     def hooks(n):
         # The story: the hooks arrive on day 4. Days 1 to 3 have no cut Bash results, days 4 to 6 no whole Reads.
         if n <= 3:
@@ -205,6 +211,8 @@ def demo():
                    output=5200 * n + 300 if agent == "main" else 2100 * n, replies=40 * n + 7, **hooks(n))
               for n in range(1, 7)
               for agent, model in (("main", "claude-sonnet-5-5"), ("implementer", "claude-haiku-5-5"))]
+    refusals = [dict(date=f"2026-10-{n + 2:02d}", guard=g, refused=k) for n, g, k in
+                ((3, "read-guard", 2), (4, "step-guard", 1), (5, "read-guard", 1), (5, "auditor-guard", 1))]
     items = [dict(name="web task", count=2, per_hour=0.0412), dict(name="database", count=1, per_hour=0.095)]
     summary = dict(criteria={"C1": "pass", "C2": "pass"}, steps={"build": "pass", "deploy": "pass", "smoke": "pass"},
                    resources={"web": 2, "worker": 1, "database": 1},
@@ -228,8 +236,14 @@ def demo():
                         text="Receipts are numbered per shop, not per customer")],
         criteria_index=index, attention=attention,
         defect_recurrence=dict(defects=2, with_id=2, recurrences=[dict(id="D2.1", same_as="D1.1")], problems=[]),
+        gate_report=dict(defects=2, elsewhere=1, gates=[
+            dict(gate=g, found=f, defects=n, refused=r, runs=k, replies=3 * k, context=90000 * k, output=1500 * k,
+                 cost=round(0.4 * k, 2), causes=dict(spec=n, implementation=0, process=0, environment=0, other=0))
+            for g, f, n, r, k in (("auditors", "auditor", 1, None, 6), ("seen red", "seen red", 0, None, 9),
+                                  ("break on purpose", "break on purpose", 0, None, 14),
+                                  ("evidence replay", "evidence replay", 0, None, 5), ("hooks", None, 0, 5, 5))]),
         other_groups=[dict(name="tooling", count=4), dict(name="docs", count=3), dict(name="dashboard", count=2)],
-        vocab_size=136, tokens=tokens, verification=verification,
+        vocab_size=136, tokens=tokens, refusals=refusals, verification=verification,
         infra=dict(runs=runs, latest=dict(runs[0], summary=summary)), deployment=dict(
             domain="shop.example.com", checkedAt="2026-10-30T08:00+00:00",
             checks=[dict(criterion="C1", name="Product list loads", ok=True, detail="200 in 180 ms",

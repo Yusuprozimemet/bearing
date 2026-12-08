@@ -793,6 +793,11 @@ class DefectTest(unittest.TestCase):
              ("D28.6", "21.2"), ("D28", None), ("D28.8", None)],
             [("D30.1", None)]])
 
+    def test_each_defect_line_gives_its_found_and_cause_for_the_json(self):
+        # The driver reads days[i].defects[j].found from spec-drift.json; a line without the field gives None.
+        self.assertEqual([(x["found"], x["cause"]) for x in self.days[2]["defects"]], [("self", "spec")])
+        self.assertEqual(sd.defect_lines("- **Defect** D5.1 — made: Day 5 · x.\n", 5)[0]["found"], None)
+
     def test_a_recurrence_names_an_earlier_defect_and_every_bad_id_is_reported(self):
         self.assertEqual(sd.recurrence(self.days), dict(
             defects=12, with_id=9,
@@ -809,6 +814,56 @@ class DefectTest(unittest.TestCase):
             "- **Defect** — same-as: D5.1 · found: self · z.\n", 5))]
         self.assertEqual(sd.recurrence(days), dict(defects=3, with_id=1, recurrences=[], problems=[
             "Day 5: Defect ID D5.1 is used twice", "Day 5: a Defect line with same-as: D5.1 has no ID"]))
+
+
+class GateReportTest(unittest.TestCase):
+    """Each gate's Defect lines by cause, or the hooks' refusals, beside what gates.json says it cost."""
+
+    def test_each_gate_joins_its_found_lines_by_cause_with_its_runs_and_cost(self):
+        days = [dict(day=1, defects=sd.defect_lines(
+            "- **Defect** D1.1 — found: auditor (spec-auditor) · cause: spec · made: Day 1 · a.\n"
+            "- **Defect** D1.2 — found: seen red · cause: implementation · made: Day 1 · b.\n"
+            "- **Defect** D1.3 — found: break on purpose · cause: Process · made: Day 1 · c.\n"
+            "- **Defect** D1.4 — found: evidence replay · cause: environment · made: Day 1 · d.\n"
+            "- **Defect** D1.5 — found: review · cause: spec · made: Day 1 · e.\n"
+            "- **Defect** D1.6 — found: auditor · cause: tooling · made: Day 1 · f.\n", 1))]
+        spent = [dict(date="2026-11-05", day=1, gate="break on purpose", runs=2, replies=3, context=100, output=10, cost=0.5),
+                 dict(date="2026-11-06", day=None, gate="break on purpose", runs=1, replies=2, context=50, output=5, cost=0.254),
+                 dict(date="2026-11-06", day=None, gate="hooks", runs=1, replies=2, context=7, output=1, cost=0.01)]
+        refused = [dict(date="2026-11-05", guard="read-guard", refused=2), dict(date="2026-11-06", guard="step-guard", refused=1)]
+        r = sd.gate_report(days, spent, refused)
+        self.assertEqual((r["defects"], r["elsewhere"]), (6, 1))
+        self.assertEqual([(g["gate"], g["defects"], g["refused"], [n for n in g["causes"].values()], g["runs"], g["replies"], g["cost"])
+                          for g in r["gates"]], [
+            ("auditors", 2, None, [1, 0, 0, 0, 1], 0, 0, 0),
+            ("seen red", 1, None, [0, 1, 0, 0, 0], 0, 0, 0),
+            ("break on purpose", 1, None, [0, 0, 1, 0, 0], 3, 5, 0.75),
+            ("evidence replay", 1, None, [0, 0, 0, 1, 0], 0, 0, 0),
+            ("hooks", 0, 3, [0, 0, 0, 0, 0], 1, 2, 0.01)])
+        # Before refusals.json exists, the hooks' count is not known, not zero.
+        self.assertIsNone(sd.gate_report(days, spent, [])["gates"][-1]["refused"])
+        # The console line says so, and reports no refusal it did not count.
+        self.assertEqual(sd.gate_line(sd.gate_report(days, spent, [])["gates"][-1]),
+                         "gate hooks: no refusal log yet, 1 runs, $0.01")
+        self.assertEqual(sd.gate_line(r["gates"][-1]), "gate hooks: 3 refused, 1 runs, $0.01")
+        self.assertEqual(sd.gate_line(r["gates"][0]), "gate auditors: 2 defects, 0 runs, $0.00")
+
+
+
+class MergeTimeTest(unittest.TestCase):
+    PRS = {n: dict(number=n, title=t, headRefName=b, state=s, body="", createdAt=o, mergedAt=m)
+           for n, t, b, s, o, m in (
+               (1, "Day 01 spec change: x", "day-01/spec-x", "MERGED", "2026-11-01T08:00:00Z", "2026-11-01T14:30:00Z"),
+               (2, "Day 01 track A: y", "day-01/track-a-y", "MERGED", "2026-11-01T15:00:00Z", "2026-11-01T15:45:00Z"),
+               (3, "Day 01 close the day", "day-01/close-the-day", "MERGED", "2026-11-01T16:00:00Z", "2026-11-03T16:00:00Z"),
+               (4, "Add a check", "tooling/check", "MERGED", "2026-11-04T09:00:00Z", "2026-11-04T10:00:00Z"),
+               (5, "Fix a link", "docs/link", "MERGED", None, None),
+               (6, "Still open", "tooling/open", "OPEN", "2026-11-05T09:00:00Z", None))}
+
+    def test_each_merged_pr_has_its_step_and_hours_open(self):
+        got = [(v["number"], v["kind"], v["step"], v["hours"]) for v in sd.verification(self.PRS, [])]
+        self.assertEqual(got, [(1, "spec", "spec", 6.5), (2, "code", "code", 0.75), (3, "close", "close", 48.0),
+                               (4, "other", "tooling", 1.0), (5, "other", "other", None)])
 
 
 class HandOffTest(unittest.TestCase):

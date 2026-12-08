@@ -272,7 +272,7 @@ def code_like(tok):
 WORK_KINDS = ("spec", "context", "prod", "test", "tooling")
 FIXTURE_PATH = re.compile(r"(^|/)tests?/fixtures/")  # counted as test, left out of the tests-per-line ratio
 PLACES = ("prod", "test", "tooling", "other")  # where a code name was found: a work kind, or other for the rest
-NOT_WRITTEN = re.compile(r"(^|/)package-lock\.json$|^docs/dashboard/token-usage\.json$|^docs/dashboard/deployment\.json$|^screenshots/")
+NOT_WRITTEN = re.compile(r"(^|/)package-lock\.json$|^docs/dashboard/(token-usage|refusals|gates)\.json$|^docs/dashboard/deployment\.json$|^screenshots/")
 TEST_PATH = re.compile(r"(^|/)tests?/|(^|/)(tests?|test_[^/]*|[^/]*_test|conftest)\.py$|(Test|Tests|IT)\.java$"
                        r"|\.(test|spec)\.[jt]sx?$")
 
@@ -370,7 +370,7 @@ def defect_lines(text, day):
                 break
             fields[f.group(1)] = f.group(2)
         ok = DEFECT_ID.fullmatch(m.group(1) or "")
-        out.append(dict(id=m.group(1), same_as=fields.get("same-as"),
+        out.append(dict(id=m.group(1), same_as=fields.get("same-as"), found=fields.get("found"), cause=fields.get("cause"),
                         problem=None if m.group(1) is None or ok and int(ok.group(1)) == day
                         else f"Day {day}: Defect ID {m.group(1)} is not D{day}.<n>"))
     return out
@@ -426,14 +426,32 @@ def ci_pushes(runs):
 
 
 def verification(prs, runs):
-    """Every merged PR: whether it recorded a break, and how many of its pushes CI failed."""
+    """Every merged PR: whether it recorded a break, how many of its pushes CI failed, its step and
+    the hours it stayed open."""
     ci, out = ci_pushes(runs), []
     for p in sorted(prs.values(), key=lambda p: p["number"]):
         if p.get("state") == "MERGED":
             pushes, failed, failed_in = ci.get(p["headRefName"], (0, 0, []))
-            out.append(dict(number=p["number"], day=day_of(day_branch(p)), kind=kind(p["title"], day_branch(p)),
-                            breaks=break_state(p.get("body"), p["number"]), pushes=pushes, failed=failed, failed_in=failed_in))
+            k = kind(p["title"], day_branch(p))
+            out.append(dict(number=p["number"], day=day_of(day_branch(p)), kind=k, step=step_kind(k, p["headRefName"]),
+                            hours=hours_open(p), breaks=break_state(p.get("body"), p["number"]), pushes=pushes,
+                            failed=failed, failed_in=failed_in))
     return out
+
+
+def step_kind(k, branch):
+    """The step a merged PR was: its kind, with a tooling/ area branch taken out of other."""
+    return "tooling" if k == "other" and branch.lower().startswith("tooling/") else k
+
+
+def hours_open(pr):
+    """Hours from a PR's opening to its merge, or None when GitHub gave either time as empty: the
+    waiting is the maintainer's review, which leaves nothing in git."""
+    opened, merged = pr.get("createdAt"), pr.get("mergedAt")
+    if not (opened and merged):
+        return None
+    at = lambda s: datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
+    return round((at(merged) - at(opened)).total_seconds() / 3600, 2)
 
 
 def kind(title, branch, files=None):
@@ -1295,6 +1313,45 @@ def token_usage():
         return json.load(f)
 
 
+def refusals(name="refusals.json"):
+    """The guards' refusals per date and guard, or with gates.json each gate's runs and tokens, as
+    scripts/token-usage.py last wrote them."""
+    path = os.path.join(PAGE, name)
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+# Each gate and the found: value its Defect lines carry (specs/README.md); the hooks find no Defect
+# line: what they catch is each refusal, from refusals.json.
+GATES = (("auditors", "auditor"), ("seen red", "seen red"), ("break on purpose", "break on purpose"),
+         ("evidence replay", "evidence replay"), ("hooks", None))
+CAUSES = ("spec", "implementation", "process", "environment")
+
+
+def gate_report(days, gates, refused):
+    """Per gate: the Defect lines whose found: names it, by cause (other: a cause not in CAUSES), the
+    hooks' refusals, and its runs, replies, context, output and cost from gates.json; and how many
+    Defect lines no gate found."""
+    # As relabel.py reads them: older Notes qualify the value, "auditor (spec-auditor)".
+    tag = lambda v: re.sub(r" \(.*\)$", "", re.sub(r"^the ", "", (v or "").strip().lower()))
+    lines = [x for d in days for x in d.get("defects", [])]
+    rows = []
+    for gate, found in GATES:
+        mine = [x for x in lines if found and tag(x.get("found")) == found]
+        causes = {c: sum(tag(x.get("cause")) == c for x in mine) for c in CAUSES}
+        causes["other"] = len(mine) - sum(causes.values())
+        spent = {k: sum(r.get(k, 0) for r in gates if r["gate"] == gate) for k in ("runs", "replies", "context", "output", "cost")}
+        rows.append(dict(gate=gate, found=found, defects=len(mine), causes=causes,
+                         # with no refusals.json yet, no count is not zero
+                         refused=sum(r["refused"] for r in refused) if found is None and refused else None,
+                         **dict(spent, cost=round(spent["cost"], 2))))
+    named = {f for _, f in GATES if f}
+    return dict(gates=rows, defects=len(lines),
+                elsewhere=sum(tag(x.get("found")) not in named for x in lines))
+
+
 def deployment():
     """The live checks of the one deployment (the project's own), or None if nothing was deployed."""
     path = os.path.join(PAGE, "deployment.json")
@@ -1627,7 +1684,7 @@ def github():
         print(f"{NO_REMOTE} (gh repo view: {(e.stderr or '').strip()})", file=sys.stderr)
         return [], [], NO_REMOTE
     listed = owners_prs(gh_list(PR_LIMIT, "pr", "list", "--state", "all", "--json",
-                                "number,title,headRefName,state,url,body,author"), owner)
+                                "number,title,headRefName,state,url,body,author,createdAt,mergedAt"), owner)
     runs = gh_list(RUN_LIMIT, "run", "list", "--json", "headBranch,headSha,conclusion,event,workflowName")
     return listed, runs, None
 
@@ -1677,8 +1734,9 @@ def main():
                     removals=removal_history(days, snaps, blobs),
                     hand_offs=handoffs, criteria_index=index, attention=attention,
                     defect_recurrence=recurrence(days),
+                    gate_report=gate_report(days, refusals("gates.json"), refusals()),
                     other_groups=other_groups(rows),
-                    vocab_size=vocab, tokens=token_usage(),
+                    vocab_size=vocab, tokens=token_usage(), refusals=refusals(),
                     verification=verification(prs, runs),
                     infra=infra(INFRA_WORKFLOW),
                     deployment=deployment(),
@@ -1702,6 +1760,16 @@ def main():
     print(f"defects: {len(rec['recurrences'])} of {rec['with_id']} with an ID repeat an earlier one")
     for p in rec["problems"]:
         print(f"defect ID not counted: {p}")
+    for g in real["gate_report"]["gates"]:
+        print(gate_line(g))
+
+
+def gate_line(g):
+    """One gate's line on the console: what it caught, its runs and cost. A hooks gate with no
+    refusal log yet has caught nothing that can be counted, not refused anything."""
+    caught = (f"{g['defects']} defects" if g["found"] is not None else
+              "no refusal log yet" if g["refused"] is None else f"{g['refused']} refused")
+    return f"gate {g['gate']}: {caught}, {g['runs']} runs, ${g['cost']:,.2f}"
 
 
 if __name__ == "__main__":
