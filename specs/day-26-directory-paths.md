@@ -111,7 +111,7 @@ it into.
       `PageErrorTest::test_out_is_a_directory`); the new lines keep all three.
       This spec's PR breaks each half: the `--prs` line's reason taken as `{exc}`, and a line of
       `tests/test_prs_read.py` changed.
-      broken: the --prs line's reason taken as {exc} → 2 failed, 9 passed in 42.74s (#162)
+      broken: the --prs line's reason taken as {exc} → 1 failed, 10 passed in 14.11s (#162)
       broken: a line of tests/test_prs_read.py changed → import sys (#162)
       Not proven: that `tests/test_os_errors.py` is unedited is not in this check: no Day 26
       spec-change PR added it (Notes). At the close, `git -c core.safecrlf=false diff
@@ -185,6 +185,10 @@ ruff check . && ruff format --check .
 - **Defect** D26.2 — found: Track A · cause: environment · made: none · same-as: D25.2 ·
   `ruff check .` failed locally with EXE002 errors (on 81 files in #186, 82 errors at the close), from the
   checkout's file modes and on no line the day wrote; CI's check passed.
+- **Defect** D26.3 — found: self · cause: process · made: Day 26 · the close first kept #162's
+  `broken:` line under C26.4, "2 failed, 9 passed", though its own replay of that break on
+  `210a584` reported "1 failed, 10 passed"; CI's "A closed day's evidence replays" failed it on
+  the closing PR's first push. The line now holds the close's report.
 - Closed on `main` at `210a584` (Linux under WSL, Python 3.13.5), branch
   `day-26/close-the-day`, after `python -m pip install -e ".[dev]"` as `tests.yml` does.
   `python -m pytest -q` printed "159 passed, 131 subtests passed", the spec's count;
@@ -205,7 +209,8 @@ ruff check . && ruff format --check .
   None needs an `at`. Six reported what their `broken:` lines say, run times aside; the `--prs`
   `{exc}` break reported "1 failed, 10 passed" where #162 saw "2 failed, 9 passed": Track A's
   check now answers a directory before the open, so C20.3's test no longer reaches the broken
-  line, and C20.5's missing file still catches it.
+  line, and C20.5's missing file still catches it. Its `broken:` line under C26.4 holds the
+  close's report, not #162's (D26.3).
 - Phase 18's "Done when" (plan.md): `ingest --prs` naming a directory is C26.1, with no `--data`
   directory created; `page --out` naming a directory is C26.2; each a test in
   `tests/test_directory_paths.py` that CI's "Tests" check ran on #186. Days 20 and 23's tests
@@ -226,5 +231,5 @@ ruff check . && ruff format --check .
 - This day leaves no other hand-off. It is Phase 18's only day, and Phase 18 is the last phase
   plan.md names, so after this close merges the next step is CLAUDE.md's step 6: the
   plan-auditor on Phase 18, in a new session; plan.md names no next phase for it to read.
-- Blind relabel at the close (`scripts/relabel.py compare`): stage 2 of 2 agree, cause 2 of 2,
-  `made:` 2 of 2; no tag changed.
+- Blind relabel at the close (`scripts/relabel.py compare`): stage 3 of 3 agree, cause 3 of 3,
+  `made:` 3 of 3; no tag changed.

@@ -1158,19 +1158,22 @@
   red on `ae4e1b9` again at the close.
 - **PRs:** 3 at the day-spec rung: the spec (#162), Track A (#186) and the close. No spec
   change and no Track 0.
-- **Defects:** 2 in the Notes.
+- **Defects:** 3 in the Notes.
 
   | Field | Count |
   | --- | --- |
   | found: close | 1 |
   | found: Track A | 1 |
-  | cause: process | 1 |
+  | found: self | 1 |
+  | cause: process | 2 |
   | cause: environment | 1 |
 
   D26.1 repeats D25.1: no record of the plan-auditor on Phases 17 and 18 or of the day's
   spec-auditor, so no spec-change PR added `tests/test_os_errors.py` to C26.4. D26.2 is the
-  local `ruff` mode-bit failure again (same as D25.2). The blind relabel agreed on 2 of 2
-  stages, causes and `made:` tags; no tag changed.
+  local `ruff` mode-bit failure again (same as D25.2). D26.3: the close first kept #162's
+  `broken:` count for a break that now reports one failure fewer, and CI's evidence replay
+  failed it before the merge. The blind relabel agreed on 3 of 3 stages, causes and `made:`
+  tags; no tag changed.
 - **Human interventions:** none: a driver started #186's session and the close's.
 - **Hand-offs:** to the maintainer: run or waive the audits D25.1 and D26.1 name. Day 24's
   `--transcripts` hand-off still stands. Phase 18, the last phase plan.md names, ends with this
