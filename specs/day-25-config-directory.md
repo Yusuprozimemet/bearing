@@ -90,7 +90,7 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
 - [ ] C25.6 **hold** — The day stays in `bearing/` and `tests/`, with no new dependency:
       `git -c core.safecrlf=false diff --exit-code --name-only 5e4df8b -- .github .claude scripts pyproject.toml plan.md ":(exclude).github/workflows/tests.yml"`
       prints nothing and exits 0. `.github/workflows/tests.yml` is left out because Day 23's
-      Track A changes it (Day 23, In scope), and that day lands before this one.
+      spec change changes it (Day 23, In scope), and that day lands before this one.
       This spec's PR breaks it: a line of `pyproject.toml` changed.
 
 ## Verify

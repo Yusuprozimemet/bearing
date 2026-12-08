@@ -24,4 +24,4 @@ jobs:
       - name: Style check
         run: ruff check . && ruff format --check .
       - name: Run the tests
-        run: pytest -q
+        run: python -m pytest -q -rf
