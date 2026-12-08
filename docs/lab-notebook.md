@@ -1005,7 +1005,7 @@
 - **Tokens:** `docs/dashboard/token-usage.json` tags no row with Day 22: refreshed at the
   close, it still holds 87 rows, from 2026-10-28 to 2026-11-21, $361.85.
 
-### Day 23: OS errors name the path once (Phase 15), closed in #CLOSE
+### Day 23: OS errors name the path once (Phase 15), closed in #175
 
 - **Delivered:** `bearing page --out` that cannot be written prints "bearing: cannot write
   <out>: <reason>", and `bearing ingest --data` that cannot be made a store directory "bearing:
@@ -1018,7 +1018,7 @@
   #168 (C23.6 at its re-pinned base). The close replayed all 8, and each failed its check;
   none needed an `at`.
 - **PRs:** 6 at the day-spec rung: the spec (#121, shared with Days 19 to 22 and 24), three
-  spec changes (#156, #168, #171), Track A (#174) and the close (#CLOSE). No Track 0.
+  spec changes (#156, #168, #171), Track A (#174) and the close (#175). No Track 0.
 - **Defects:** 6 in the Notes.
 
   | Field | Count |
