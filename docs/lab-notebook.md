@@ -1005,6 +1005,44 @@
 - **Tokens:** `docs/dashboard/token-usage.json` tags no row with Day 22: refreshed at the
   close, it still holds 87 rows, from 2026-10-28 to 2026-11-21, $361.85.
 
+### Day 23: OS errors name the path once (Phase 15), closed in #175
+
+- **Delivered:** `bearing page --out` that cannot be written prints "bearing: cannot write
+  <out>: <reason>", and `bearing ingest --data` that cannot be made a store directory "bearing:
+  cannot open store at <data>: <reason>", the path once and the OS's `strerror`; before, both
+  repeated the path in Python's quoting (#174). A `sqlite3.Error` at the store keeps its text.
+  CI's `pytest` step now runs `python -m pytest -q -rf` (#171, the maintainer's). No contract,
+  golden file or migration changed. `pytest -q`: 149 passed, 131 subtests passed.
+- **Criteria:** 6 of 6 ticked: 2 `new` and 4 `hold`.
+- **Breaks on purpose:** 8, all in `specs/breaks/day-23.json`: 3 in #174, 4 in #121 and 1 in
+  #168 (C23.6 at its re-pinned base). The close replayed all 8, and each failed its check;
+  none needed an `at`.
+- **PRs:** 6 at the day-spec rung: the spec (#121, shared with Days 19 to 22 and 24), three
+  spec changes (#156, #168, #171), Track A (#174) and the close (#175). No Track 0.
+- **Defects:** 6 in the Notes.
+
+  | Field | Count |
+  | --- | --- |
+  | found: Track A | 5 |
+  | found: close | 1 |
+  | cause: spec | 3 |
+  | cause: process | 2 |
+  | cause: environment | 1 |
+
+  The driver's Track A sessions parked twice on the spec: C23.6's base was stale (D23.1), and
+  Track A was told to edit `.github/workflows/tests.yml`, first against C23.6 (D23.2), then
+  against the driver's `human_only` and its token's missing `workflow` scope (D23.3). D23.4:
+  no record of Phase 15's first-day audits. D23.5 is the local `ruff` mode-bit failure again;
+  D23.6 a two-line `--find` refused on the CRLF tree again (same as D22.7). The blind relabel
+  agreed on 6 of 6 causes and `made:` tags and 3 of 6 stages; no tag changed.
+- **Human interventions:** #156 has one `human:` line (kit: the maintainer asked for the CI
+  line), #168 and #171 one each (park: the maintainer chose a spec change after a driver
+  park). #174 and the close have none: a driver started those sessions.
+- **Hand-offs:** none new. Phase 15 ends with this close: next is the plan-auditor on Phases
+  15 and 16 (CLAUDE.md, step 6).
+- **Tokens:** `docs/dashboard/token-usage.json` tags no row with Day 23: refreshed at the
+  close, it still holds 87 rows, from 2026-10-28 to 2026-11-21, $361.85.
+
 ## What is being measured
 
 | Question | Evidence it will be judged on |
