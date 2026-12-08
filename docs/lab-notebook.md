@@ -766,6 +766,8 @@
 - **Tokens:** `docs/dashboard/token-usage.json` tags no row with Day 16: #127's session and
   this close's were not in the transcripts when counted, and the spec's session ran where
   these transcripts are not. The folder's total from 2026-10-28 to 2026-11-21 is $361.85.
+  Corrected at Day 24's close (D24.1): that count read no transcripts; counted with
+  `--transcripts /claude/projects`, the file tags 2 rows with Day 16, $0.79.
 
 ### Day 17: A branch other than `main` (Phase 9), closed in #132
 
@@ -807,6 +809,8 @@
 - **Tokens:** `docs/dashboard/token-usage.json` tags no row with Day 17: refreshed at the
   close, it still holds 87 rows, from 2026-10-28 to 2026-11-21, $361.85; #131's session and
   this close's were not in the transcripts it reads.
+  Corrected at Day 24's close (D24.1): that count read no transcripts; counted with
+  `--transcripts /claude/projects`, the file tags 2 rows with Day 17, $1.30.
 
 ### Day 18: `direction`'s git errors in one line (Phase 10), closed in #134
 
@@ -852,6 +856,8 @@
 - **Tokens:** `docs/dashboard/token-usage.json` tags no row with Day 18: refreshed at the
   close, it still holds 87 rows, from 2026-10-28 to 2026-11-21, $361.85; #133's session and
   this close's were not in the transcripts it reads.
+  Corrected at Day 24's close (D24.1): that count read no transcripts; counted with
+  `--transcripts /claude/projects`, the file tags 3 rows with Day 18, $1.32.
 
 ### Day 19: a `--prs` file that is not PR records (Phase 11), closed in #136
 
@@ -894,6 +900,8 @@
 - **Tokens:** `docs/dashboard/token-usage.json` tags no row with Day 19: refreshed at the
   close, it still holds 87 rows, from 2026-10-28 to 2026-11-21, $361.85; #135's session and
   this close's were not in the transcripts it reads.
+  Corrected at Day 24's close (D24.1): that count read no transcripts; counted with
+  `--transcripts /claude/projects`, the file tags 3 rows with Day 19, $1.44.
 
 ### Day 20: a `--prs` file that cannot be read names it (Phase 12), closed in #143
 
@@ -933,6 +941,8 @@
   12 and 13 (CLAUDE.md, step 6).
 - **Tokens:** `docs/dashboard/token-usage.json` tags no row with Day 20: refreshed at the
   close, it still holds 87 rows, from 2026-10-28 to 2026-11-21, $361.85.
+  Corrected at Day 24's close (D24.1): that count read no transcripts; counted with
+  `--transcripts /claude/projects`, the file tags 2 rows with Day 20, $0.97.
 
 ### Day 21: a date that is not YYYY-MM-DD (Phase 13), closed in #148
 
@@ -968,6 +978,8 @@
   13 and 14 (CLAUDE.md, step 6).
 - **Tokens:** `docs/dashboard/token-usage.json` tags no row with Day 21: refreshed at the
   close, it still holds 87 rows, from 2026-10-28 to 2026-11-21, $361.85.
+  Corrected at Day 24's close (D24.1): that count read no transcripts; counted with
+  `--transcripts /claude/projects`, the file tags 3 rows with Day 21, $1.40.
 
 ### Day 22: `ingest`'s "not a git repository" in one line (Phase 14), closed in #154
 
@@ -1004,6 +1016,8 @@
   14 and 15 (CLAUDE.md, step 6).
 - **Tokens:** `docs/dashboard/token-usage.json` tags no row with Day 22: refreshed at the
   close, it still holds 87 rows, from 2026-10-28 to 2026-11-21, $361.85.
+  Corrected at Day 24's close (D24.1): that count read no transcripts; counted with
+  `--transcripts /claude/projects`, the file tags 4 rows with Day 22, $2.39.
 
 ### Day 23: OS errors name the path once (Phase 15), closed in #175
 
@@ -1042,6 +1056,44 @@
   15 and 16 (CLAUDE.md, step 6).
 - **Tokens:** `docs/dashboard/token-usage.json` tags no row with Day 23: refreshed at the
   close, it still holds 87 rows, from 2026-10-28 to 2026-11-21, $361.85.
+  Corrected at Day 24's close (D24.1): that count read no transcripts; counted with
+  `--transcripts /claude/projects`, the file tags 2 rows with Day 23, $1.35.
+
+### Day 24: a config that is not UTF-8 names the file (Phase 16), closed in #NNN
+
+- **Delivered:** `bearing direction` and `bearing page` with a `--config` whose bytes are not
+  UTF-8 print "bearing: cannot read config <cfg>: not UTF-8", exit 1 with an empty stdout, and
+  `page` writes no `--out`; before, both ended in a `UnicodeDecodeError` traceback (#181). A
+  config with a UTF-8 byte order mark keeps its "Invalid statement" line. No contract, golden
+  file or migration changed. `pytest -q`: 153 passed, 131 subtests passed.
+- **Criteria:** 7 of 7 ticked: 3 `new` and 4 `hold`.
+- **Breaks on purpose:** 6, all in `specs/breaks/day-24.json`: 1 in #181, 4 in #121 and 1 in
+  #168 (C24.7 at its re-pinned base). The close replayed all 6, and each failed its check;
+  none needed an `at`. C24.1–C24.3 rest on their tests, seen red on `4bfcd44`.
+- **PRs:** 4 at the day-spec rung: the spec (#121, shared with Days 19 to 23), a spec change
+  recording the day's empty audit (#179), Track A (#181) and the close (#NNN). No Track 0.
+- **Defects:** 2 in the Notes.
+
+  | Field | Count |
+  | --- | --- |
+  | found: auditor | 1 |
+  | found: Track A | 1 |
+  | cause: process | 1 |
+  | cause: environment | 1 |
+
+  D24.1: every close from Day 16 to Day 23 counted no transcripts and wrote that the token file
+  "tags no row" with its day; the plan-auditor on Phase 16 (issue #176) found it, and this close
+  recounted and corrected those lines. D24.2 is the local `ruff` mode-bit failure again (same as
+  D23.5). The blind relabel agreed on 2 of 2 stages, causes and `made:` tags; no tag changed.
+- **Human interventions:** #179 has one `human:` line (park: the maintainer chose a spec-change
+  PR recording the empty audit). #181 and the close have none: a driver started those sessions.
+- **Hand-offs:** one, to the maintainer: CLAUDE.md step 3 should pass `--transcripts
+  /claude/projects` to `scripts/token-usage.py` in the driver's container (Day 14's D14.5,
+  unapplied). Phase 16 ends with this close: next is the plan-auditor on Phases 16 and 17
+  (CLAUDE.md, step 6).
+- **Tokens:** `docs/dashboard/token-usage.json`, refreshed at the close with `--transcripts
+  /claude/projects`, holds 119 rows, from 2026-10-28 to 2026-12-08, $392.76. It tags one row
+  with Day 24 (2026-12-08, $0.84), counted part-way through the close.
 
 ## What is being measured
 
