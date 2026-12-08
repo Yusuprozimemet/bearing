@@ -64,17 +64,23 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Red today: a traceback ending "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff
       in position 0: invalid start byte".
       Test: `tests/test_config_bytes.py::ConfigBytesTest::test_direction`.
+      Evidence: `python -m pytest -q tests/test_config_bytes.py::ConfigBytesTest::test_direction` passed at
+      the close on `a2cfdba`, and failed on `4bfcd44`, `main` before #181 (seen red, #181).
 - [x] C24.2 **new** — `page` names the config and writes nothing. `page <repo> --data <dir>
       --config <cfg> --out <out>`, `<out>` a path under the class's temporary directory that
       does not exist, returns 1, its stdout is empty, its stderr is C24.1's line, and `<out>`
       does not exist.
       Red today: C24.1's traceback.
       Test: `tests/test_config_bytes.py::ConfigBytesTest::test_page`.
+      Evidence: `python -m pytest -q tests/test_config_bytes.py::ConfigBytesTest::test_page` passed at
+      the close on `a2cfdba`, and failed on `4bfcd44`, `main` before #181 (seen red, #181).
 - [x] C24.3 **new** — Both readers raise it. `bearing.direction.config.load_config(<cfg>)` and
       `load_rules(<cfg>)` each raise `ConfigError` whose text is exactly
       "cannot read config <cfg>: not UTF-8".
       Red today: each raises `UnicodeDecodeError`.
       Test: `tests/test_config_bytes.py::ConfigBytesTest::test_load`.
+      Evidence: `python -m pytest -q tests/test_config_bytes.py::ConfigBytesTest::test_load` passed at
+      the close on `a2cfdba`, and failed on `4bfcd44`, `main` before #181 (seen red, #181).
 - [x] C24.4 **hold** — A byte order mark keeps its line. With `<bom>` a file holding the bytes
       `ef bb bf` and then `tests/fixtures/bearing.toml`'s bytes, `direction <repo> --data <dir>
       --config <bom>` returns 1, its stdout is empty, and its stderr is exactly "bearing: cannot
