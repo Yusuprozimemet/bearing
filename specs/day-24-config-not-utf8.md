@@ -142,3 +142,13 @@ ruff check . && ruff format --check .
 - Phase 16 is the course correction's margin, found by #118's plan-auditor (plan.md, Course
   correction after Day 15's track A, item 7); no hand-off ID names it. No criterion in force
   pins a non-UTF-8 config, so no `Replaces:` line.
+- The day's own audit, 2026-12-08, by the driver's Day 24 spec session
+  `f53fc9ad-b9d8-4ed9-b393-5b5d80922b79` on `main` at `84629d1` (Python 3.13.5, WSL), found
+  nothing to fix and parked (#178): "149 passed, 131 subtests passed", the spec's starting count;
+  C24.1–C24.3 still fail as stated; C24.4–C24.7 hold, each planned break caught; C24.7's diff
+  against `5e4df8b` empty; no hand-off names Day 24. Two remarks, no change: on Python 3.13.5
+  the `<cfg>` traceback is 19 lines, not the 22 above (3.12.10), and no criterion counts its
+  lines; the re-pin the earlier Note expects is done (the Note after it). Not run there:
+  `ruff check .` gives 79 EXE002 from the WSL drive's file modes (clean with that rule off), and
+  `scripts/behaviour-index.py` and `scripts/spec-drift.py` stop without `numpy`, so the session
+  searched the specs for a criterion this day replaces by hand, and found none.
