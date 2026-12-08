@@ -1140,6 +1140,47 @@
 - **Tokens:** `docs/dashboard/token-usage.json`, refreshed at the close with `--transcripts
   /claude/projects`, holds 122 rows, from 2026-10-28 to 2026-12-08, $397.88. It tags 2 rows
   with Day 25 (2026-12-08, $0.81 together), counted part-way through the close.
+  Correction at Day 26's close: the refreshed file tags 3 rows with Day 25 ($1.99 together), the
+  close's session and its defect-rater counted in full.
+
+### Day 26: a `--prs` or `--out` that is a directory says so (Phase 18), closed in the closing PR
+
+- **Delivered:** `bearing ingest --prs DIR` prints "bearing: cannot read DIR: is a directory"
+  and `bearing page --out DIR` "bearing: cannot write DIR: is a directory", each exit 1 with an
+  empty stdout, from a check for a directory before the file is opened, so the line is the same
+  on every OS; `ingest` leaves no `--data` directory and `page` leaves the directory as it was
+  (#186). Every other OS error keeps Day 20's and Day 23's lines. No contract, golden file or
+  migration changed. `pytest -q`: 159 passed, 131 subtests passed.
+- **Criteria:** 6 of 6 ticked: 3 `new` and 3 `hold`. C26.4 carries a `Not proven:` line for
+  `tests/test_os_errors.py`'s unedited half, shown by a command at the close instead.
+- **Breaks on purpose:** 7, all in `specs/breaks/day-26.json`: 2 in #186 and 5 in #162. The
+  close replayed all 7, and each failed its check; none needed an `at`. C26.1–C26.3 were seen
+  red on `ae4e1b9` again at the close.
+- **PRs:** 3 at the day-spec rung: the spec (#162), Track A (#186) and the close. No spec
+  change and no Track 0.
+- **Defects:** 3 in the Notes.
+
+  | Field | Count |
+  | --- | --- |
+  | found: close | 1 |
+  | found: Track A | 1 |
+  | found: self | 1 |
+  | cause: process | 2 |
+  | cause: environment | 1 |
+
+  D26.1 repeats D25.1: no record of the plan-auditor on Phases 17 and 18 or of the day's
+  spec-auditor, so no spec-change PR added `tests/test_os_errors.py` to C26.4. D26.2 is the
+  local `ruff` mode-bit failure again (same as D25.2). D26.3: the close first kept #162's
+  `broken:` count for a break that now reports one failure fewer, and CI's evidence replay
+  failed it before the merge. The blind relabel agreed on 3 of 3 stages, causes and `made:`
+  tags; no tag changed.
+- **Human interventions:** none: a driver started #186's session and the close's.
+- **Hand-offs:** to the maintainer: run or waive the audits D25.1 and D26.1 name. Day 24's
+  `--transcripts` hand-off still stands. Phase 18, the last phase plan.md names, ends with this
+  close: next is the plan-auditor on Phase 18 (CLAUDE.md, step 6).
+- **Tokens:** `docs/dashboard/token-usage.json`, refreshed at the close with `--transcripts
+  /claude/projects`, holds 124 rows, from 2026-10-28 to 2026-12-08, $400.74. It tags 1 row
+  with Day 26 (2026-12-08, $0.87), counted part-way through the close.
 
 ## What is being measured
 
