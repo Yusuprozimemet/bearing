@@ -37,7 +37,8 @@ time in Python's quoting; and every new behaviour is a test CI runs (plan.md, Ph
   checks the form, not the reason.
 - A new contract version: neither line is in a golden file (C23.5).
 - `.github/`, `.claude/`, `scripts/`, `plan.md` and the dependencies: the day's code stays in
-  `bearing/` and `tests/` (plan.md, Phases 11 to 16). C23.6 holds it.
+  `bearing/` and `tests/` (plan.md, Phases 11 to 16), but for `.github/workflows/tests.yml`'s
+  `pytest` step (In scope). C23.6 holds it.
 
 ## Tracks
 
@@ -101,8 +102,9 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       The spec PR breaks each half: the page data's version "page-v1" written "page-v0", and a
       line of `tests/contract/test_page.py` changed.
 - [ ] C23.6 **hold** — The day stays in `bearing/` and `tests/`, with no new dependency:
-      `git -c core.safecrlf=false diff --exit-code --name-only 1472abc -- .github .claude scripts pyproject.toml plan.md`
-      prints nothing and exits 0 (`1472abc` is `main` with Phases 11 to 16 merged, #118).
+      `git -c core.safecrlf=false diff --exit-code --name-only 5e4df8b -- .github .claude scripts pyproject.toml plan.md ":(exclude).github/workflows/tests.yml"`
+      prints nothing and exits 0 (`5e4df8b` is `main` with Phases 17 and 18 planned, #160).
+      `.github/workflows/tests.yml` is left out because this day's Track A changes it (In scope).
       The spec PR breaks it: a line of `scripts/spec-drift.py` changed.
 
 ## Verify
@@ -113,7 +115,7 @@ python -m pytest -q tests/test_broken_store.py tests/test_page_cli.py
 python -m pytest -q tests/contract/
 git -c core.safecrlf=false diff --exit-code 714412f -- tests/test_broken_store.py tests/test_page_cli.py
 git -c core.safecrlf=false diff --exit-code 714412f -- tests/contract/ tests/fixtures/expected/ tests/fixtures/make_repo.py
-git -c core.safecrlf=false diff --exit-code --name-only 1472abc -- .github .claude scripts pyproject.toml plan.md
+git -c core.safecrlf=false diff --exit-code --name-only 5e4df8b -- .github .claude scripts pyproject.toml plan.md ":(exclude).github/workflows/tests.yml"
 ruff check . && ruff format --check .
 ```
 
@@ -132,6 +134,13 @@ ruff check . && ruff format --check .
   merged: the test count assumes they land as their specs say (plan.md, Course correction after
   Day 15's track A, item 5). The day's own spec-auditor run reads this spec against `main` as it
   is then, and re-pins C23.6's base if anything under its paths has merged since `1472abc`.
+- Re-pinned on 2026-12-08, in the spec change `day-23/spec-holds-repinned`: the driver's Day 23
+  Track A session (`81f7c90f-66ae-45ce-a319-8c94b78fd5ab`) parked before any code, because
+  C23.6 at `1472abc` already failed on `main` (#157 to #160 changed `.claude/`, `.github/`,
+  `scripts/` and `plan.md` since; #156, this day's spec change, merged before them and did not
+  re-pin it), and because In scope had Track A edit `.github/workflows/tests.yml`, which C23.6
+  and Out of scope forbade. C23.6 now diffs against `5e4df8b` and leaves `tests.yml` out, as
+  C25.6 already does.
 - C23.4–C23.6's `git diff` checks are commands, not tests: plan.md's "every check is a test" is
   read as every new behaviour, as Days 15 to 18 did.
 - Spec-auditor, in the spec PR for Days 19 to 24 (one run over all six): no finding here. It

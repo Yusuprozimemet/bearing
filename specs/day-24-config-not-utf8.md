@@ -97,9 +97,11 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       The spec PR breaks each half: the direction report's "## Churn" heading misspelt, and a
       line of `tests/fixtures/bearing.toml` changed.
 - [ ] C24.7 **hold** — The day stays in `bearing/` and `tests/`, with no new dependency:
-      `git -c core.safecrlf=false diff --exit-code --name-only 1472abc -- .github .claude scripts pyproject.toml plan.md`
-      prints nothing and exits 0 (`1472abc` is `main` with Phases 11 to 16 merged, #118).
-      The spec PR breaks it: a line of `.github/workflows/tests.yml` changed.
+      `git -c core.safecrlf=false diff --exit-code --name-only 5e4df8b -- .github .claude scripts pyproject.toml plan.md ":(exclude).github/workflows/tests.yml"`
+      prints nothing and exits 0 (`5e4df8b` is `main` with Phases 17 and 18 planned, #160).
+      `.github/workflows/tests.yml` is left out because Day 23's Track A changes it (Day 23, In
+      scope), and that day lands before this one.
+      The spec change breaks it: a line of `pyproject.toml` changed.
 
 ## Verify
 ```bash
@@ -109,7 +111,7 @@ python -m pytest -q tests/test_config.py tests/test_direction_cli.py tests/test_
 python -m pytest -q tests/contract/
 git -c core.safecrlf=false diff --exit-code 714412f -- tests/test_config.py tests/test_page_cli.py
 git -c core.safecrlf=false diff --exit-code 714412f -- tests/contract/ tests/fixtures/expected/ tests/fixtures/make_repo.py tests/fixtures/bearing.toml
-git -c core.safecrlf=false diff --exit-code --name-only 1472abc -- .github .claude scripts pyproject.toml plan.md
+git -c core.safecrlf=false diff --exit-code --name-only 5e4df8b -- .github .claude scripts pyproject.toml plan.md ":(exclude).github/workflows/tests.yml"
 ruff check . && ruff format --check .
 ```
 
@@ -126,6 +128,12 @@ ruff check . && ruff format --check .
   merged: the test count assumes they land as their specs say (plan.md, Course correction after
   Day 15's track A, item 5). The day's own spec-auditor run reads this spec against `main` as it
   is then, and re-pins C24.7's base if anything under its paths has merged since `1472abc`.
+- Re-pinned on 2026-12-08, in Day 23's spec change `day-23/spec-holds-repinned`, before this
+  day's own audit: C24.7 at `1472abc` already failed on `main` (#157 to #160 changed `.claude/`,
+  `.github/`, `scripts/` and `plan.md` since), as C23.6 did when the driver's Day 23 Track A
+  session parked on it, and once Day 23 lands `tests.yml` differs too. C24.7 now diffs against
+  `5e4df8b` and leaves `tests.yml` out, as C25.6 does; its break changes `pyproject.toml`, since
+  a line of `tests.yml` no longer trips it.
 - C24.5–C24.7's `git diff` checks are commands, not tests: plan.md's "every check is a test" is
   read as every new behaviour, as Days 15 to 18 did.
 - Spec-auditor, in the spec PR for Days 19 to 24 (one run over all six): no finding here. It
