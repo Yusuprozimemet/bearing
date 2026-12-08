@@ -153,7 +153,7 @@ def _page(args) -> int:
     try:
         Path(args.out).write_bytes(render(data, graphs).encode("utf-8"))
     except OSError as exc:
-        return _fail(f"cannot write {args.out}: {exc}")
+        return _fail(f"cannot write {args.out}: {exc.strerror or exc}")
     return 0
 
 
@@ -271,7 +271,9 @@ def main(argv=None) -> int:
         conn = open_store(args.data)
         save(conn, commits, records, result)
         conn.close()
-    except (OSError, sqlite3.Error) as exc:
+    except OSError as exc:
+        return _fail(f"cannot open store at {args.data}: {exc.strerror or exc}")
+    except sqlite3.Error as exc:
         return _fail(f"cannot open store at {args.data}: {exc}")
     for line in format_report(result):
         sys.stdout.write(f"{line}\n")
