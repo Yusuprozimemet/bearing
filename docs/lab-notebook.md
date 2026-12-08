@@ -1076,15 +1076,15 @@
   none needed an `at`. C24.1–C24.3 rest on their tests, seen red on `4bfcd44`.
 - **PRs:** 4 at the day-spec rung: the spec (#121, shared with Days 19 to 23), a spec change
   recording the day's empty audit (#179), Track A (#181) and the close (#182). No Track 0.
-- **Defects:** 4 in the Notes.
+- **Defects:** 5 in the Notes.
 
   | Field | Count |
   | --- | --- |
   | found: auditor | 1 |
   | found: Track A | 1 |
   | found: self | 1 |
-  | found: review | 1 |
-  | cause: process | 3 |
+  | found: review | 2 |
+  | cause: process | 4 |
   | cause: environment | 1 |
 
   D24.1: every close from Day 16 to Day 23 counted no transcripts and wrote that the token file
@@ -1092,8 +1092,9 @@
   recounted and corrected those lines. D24.2 is the local `ruff` mode-bit failure again (same as
   D23.5). D24.3: the close first ticked C24.1–C24.3 with nothing `scripts/evidence.py` reads as
   proof, and CI's rehearsal of the closing merge failed them; each now has an `Evidence:` line.
-  D24.4: the token correction first left out Day 15; the review of #182 found it. The blind
-  relabel agreed on 4 of 4 causes and `made:` tags and 3 of 4 stages; no tag changed.
+  D24.4 and D24.5: the token correction first left out Day 15's notebook line, then the Notes
+  of Days 19 to 23, which make the same claim; two reviews of #182 found them. The blind
+  relabel agreed on 5 of 5 stages, causes and `made:` tags; no tag changed.
 - **Human interventions:** #179 has one `human:` line (park: the maintainer chose a spec-change
   PR recording the empty audit). #181 and the close have none: a driver started those sessions.
 - **Hand-offs:** one, to the maintainer: CLAUDE.md step 3 should pass `--transcripts
