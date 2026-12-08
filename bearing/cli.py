@@ -150,6 +150,8 @@ def _page(args) -> int:
     finally:
         if conn is not None:
             conn.close()
+    if Path(args.out).is_dir():
+        return _fail(f"cannot write {args.out}: is a directory")
     try:
         Path(args.out).write_bytes(render(data, graphs).encode("utf-8"))
     except OSError as exc:
@@ -244,6 +246,8 @@ def main(argv=None) -> int:
         except GhError as exc:
             return _fail(str(exc))
     else:
+        if Path(args.prs).is_dir():
+            return _fail(f"cannot read {args.prs}: is a directory")
         try:
             records = load_prs(args.prs)
             check_records(args.prs, records)
