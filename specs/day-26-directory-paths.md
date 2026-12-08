@@ -67,7 +67,7 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
 `<repo>` is the fixture's repository and `<store>` the `--data` directory `setUpClass` ingested
 it into.
 
-- [ ] C26.1 **new** — `ingest` says `--prs` is a directory and leaves no store.
+- [x] C26.1 **new** — `ingest` says `--prs` is a directory and leaves no store.
       `ingest <repo> --prs <prs> --data <dir>`, `<prs>` an empty directory under the class's
       temporary directory and `<dir>` a directory there that does not exist, returns 1, its
       stdout is empty, its stderr is exactly "bearing: cannot read <prs>: is a directory" and a
@@ -75,7 +75,10 @@ it into.
       Red today: "bearing: cannot read <prs>: Permission denied" on Windows (Linux: "Is a
       directory", capital I).
       Test: `tests/test_directory_paths.py::DirectoryPathsTest::test_prs`.
-- [ ] C26.2 **new** — `page` says `--out` is a directory and leaves it as it was.
+      Evidence: `python -m pytest -q tests/test_directory_paths.py::DirectoryPathsTest::test_prs` passed at
+      the close on `210a584`, and failed on `ae4e1b9`, `main` before #186 (seen red, #186).
+      broken: ingest's --prs directory check removed → 1 failed in 2.55s (#186)
+- [x] C26.2 **new** — `page` says `--out` is a directory and leaves it as it was.
       `page <repo> --data <store> --config tests/fixtures/bearing.toml --out <out>`, `<out>` an
       empty directory under the class's temporary directory, returns 1, its stdout is empty, its
       stderr is exactly "bearing: cannot write <out>: is a directory" and a line feed (`<out>` as
@@ -85,14 +88,19 @@ it into.
       "[Errno 21] Is a directory: '<out>'"); after Day 23, "bearing: cannot write <out>:
       Permission denied" (Linux: "Is a directory").
       Test: `tests/test_directory_paths.py::DirectoryPathsTest::test_out`.
-- [ ] C26.3 **new** — Both checks come before the file is opened. In-process,
+      Evidence: `python -m pytest -q tests/test_directory_paths.py::DirectoryPathsTest::test_out` passed at
+      the close on `210a584`, and failed on `ae4e1b9`, `main` before #186 (seen red, #186).
+- [x] C26.3 **new** — Both checks come before the file is opened. In-process,
       `bearing.cli.main` with C26.1's arguments and `bearing.cli.load_prs` patched to raise
       `AssertionError`, and with C26.2's arguments and `pathlib.Path.write_bytes` patched to
       raise `AssertionError`, each returns 1 with nothing written to stdout, and stderr is
       exactly C26.1's and C26.2's line respectively.
       Red today: each call raises the patch's `AssertionError`, on every OS.
       Test: `tests/test_directory_paths.py::DirectoryPathsTest::test_not_opened`.
-- [ ] C26.4 **hold** — The tests that pin these lines' other cases pass unedited:
+      Evidence: `python -m pytest -q tests/test_directory_paths.py::DirectoryPathsTest::test_not_opened` passed at
+      the close on `210a584`, and failed on `ae4e1b9`, `main` before #186 (seen red, #186).
+      broken: page's --out directory check removed → 1 failed in 4.73s (#186)
+- [x] C26.4 **hold** — The tests that pin these lines' other cases pass unedited:
       `python -m pytest -q tests/test_prs_read.py tests/test_page_cli.py`
       passes, and
       `git -c core.safecrlf=false diff --exit-code 5e4df8b -- tests/test_prs_read.py tests/test_page_cli.py`
@@ -103,18 +111,27 @@ it into.
       `PageErrorTest::test_out_is_a_directory`); the new lines keep all three.
       This spec's PR breaks each half: the `--prs` line's reason taken as `{exc}`, and a line of
       `tests/test_prs_read.py` changed.
-- [ ] C26.5 **hold** — No contract changes: `python -m pytest -q tests/contract/` passes, and
+      broken: the --prs line's reason taken as {exc} → 2 failed, 9 passed in 42.74s (#162)
+      broken: a line of tests/test_prs_read.py changed → import sys (#162)
+      Not proven: that `tests/test_os_errors.py` is unedited is not in this check: no Day 26
+      spec-change PR added it (Notes). At the close, `git -c core.safecrlf=false diff
+      --exit-code b6f7f0e -- tests/test_os_errors.py`, from the commit that added it (#174, Day
+      23's Track A), printed nothing and exited 0, and the full run passed it.
+- [x] C26.5 **hold** — No contract changes: `python -m pytest -q tests/contract/` passes, and
       `git -c core.safecrlf=false diff --exit-code 714412f -- tests/contract/ tests/fixtures/expected/ tests/fixtures/make_repo.py tests/fixtures/bearing.toml`
       prints nothing and exits 0 (`714412f` is `main` with Day 14's spec merged, #99); and
       `python -m pytest -q` passes; after Day 23 that run includes
       `tests/test_os_errors.py`, which pins Day 23's `--out` reason.
       This spec's PR breaks each half: the page data's version "page-v1" written "page-v0", and
       a line of `tests/contract/test_page.py` changed.
-- [ ] C26.6 **hold** — The day stays in `bearing/` and `tests/`, with no new dependency:
+      broken: the page data's version "page-v1" written "page-v0" → 1 failed, 6 passed in 58.91s (#162)
+      broken: a line of tests/contract/test_page.py changed → import subprocess (#162)
+- [x] C26.6 **hold** — The day stays in `bearing/` and `tests/`, with no new dependency:
       `git -c core.safecrlf=false diff --exit-code --name-only 5e4df8b -- .github .claude scripts pyproject.toml plan.md ":(exclude).github/workflows/tests.yml"`
       prints nothing and exits 0. `.github/workflows/tests.yml` is left out because Day 23's
       Track A changes it (Day 23, In scope), and that day lands before this one.
       This spec's PR breaks it: a line of `plan.md` changed.
+      broken: a line of plan.md changed → plan.md (#162)
 
 ## Verify
 ```bash
@@ -156,3 +173,58 @@ ruff check . && ruff format --check .
 - No `Replaces:` line. C20.3 and C11's `--out` case pin a directory only by the line's start,
   and their tests hold no "Permission denied" or "Is a directory"; the new lines keep both
   starts.
+- **Defect** D26.1 — found: close · cause: process · made: Day 26 · same-as: D25.1 · Day 25's
+  close named the plan-auditor on Phases 17 and 18 (CLAUDE.md step 6) as the next step, and its
+  hand-off asked the maintainer to run or waive the audits D25.1 names and say which here. No
+  record shows either: the driver's run log (issue #184) goes from Day 25's close (#185, merged
+  21:45) to Track A's session at 21:51, with no park issue, no spec-change PR and no auditor
+  named in #186's body. With no spec-auditor run, no spec-change PR added
+  `tests/test_os_errors.py` to C26.4 as this spec's Notes planned, so C26.4 carries a
+  `Not proven:` line for that file. The close found the gap by reading the issues and PRs since
+  #185; it did not run the audits after the fact.
+- **Defect** D26.2 — found: Track A · cause: environment · made: none · same-as: D25.2 ·
+  `ruff check .` failed locally with EXE002 errors (on 81 files in #186, 82 errors at the close), from the
+  checkout's file modes and on no line the day wrote; CI's check passed.
+- Closed on `main` at `210a584` (Linux under WSL, Python 3.13.5), branch
+  `day-26/close-the-day`, after `python -m pip install -e ".[dev]"` as `tests.yml` does.
+  `python -m pytest -q` printed "159 passed, 131 subtests passed", the spec's count;
+  `tests/test_directory_paths.py` "3 passed"; `tests/test_prs_read.py tests/test_page_cli.py`
+  "11 passed"; `tests/test_os_errors.py` "3 passed"; `tests/contract/` "7 passed". The `git diff`
+  checks of C26.4–C26.6 each printed nothing and exited 0; their bases needed no re-pin.
+  `ruff format --check .` printed "132 files already formatted"; `ruff check .` reported 82
+  errors and passed with `--extend-ignore EXE002`, so every one is EXE002 (D26.2).
+- Seen red again at the close: `python scripts/seen-red.py --base ae4e1b9 -- python -m pytest
+  -q tests/test_directory_paths.py::DirectoryPathsTest::test_prs
+  tests/test_directory_paths.py::DirectoryPathsTest::test_out
+  tests/test_directory_paths.py::DirectoryPathsTest::test_not_opened` reported "3 failed in
+  2.59s", the spec's count. `ae4e1b9` is `main` just before #186.
+- All 7 breaks in `specs/breaks/day-26.json` were replayed at the close with `scripts/break.py`
+  on `210a584`'s code, and each failed its check. C26.1–C26.3's two are #186's; C26.4's and
+  C26.5's two each and C26.6's one are #162's, at the base the spec still names. The entries
+  were copied by script from the raw PR bodies (`gh pr view <n> --json body`), not retyped.
+  None needs an `at`. Six reported what their `broken:` lines say, run times aside; the `--prs`
+  `{exc}` break reported "1 failed, 10 passed" where #162 saw "2 failed, 9 passed": Track A's
+  check now answers a directory before the open, so C20.3's test no longer reaches the broken
+  line, and C20.5's missing file still catches it.
+- Phase 18's "Done when" (plan.md): `ingest --prs` naming a directory is C26.1, with no `--data`
+  directory created; `page --out` naming a directory is C26.2; each a test in
+  `tests/test_directory_paths.py` that CI's "Tests" check ran on #186. Days 20 and 23's tests
+  passing unedited is C26.4, `tests/test_os_errors.py`'s unedited half shown by a command at the
+  close rather than by C26.4's check.
+- Track A (#186) was written by the implementer on Haiku from the main session's brief. The
+  close re-counted its diff from `git diff --numstat ae4e1b9 210a584`: 138 changed lines
+  (`bearing/cli.py` 4+, `tests/test_directory_paths.py` 134+), as #186 said.
+- `docs/dashboard/token-usage.json`, refreshed at the close with `--transcripts
+  /claude/projects`, now holds 124 rows, from 2026-10-28 to 2026-12-08, $400.74 (was 122 rows,
+  $397.88). It tags 1 row with Day 26 (2026-12-08, $0.87), counted part-way through this close;
+  no implementer row is tagged with Day 26. Day 25's rows went from 2 ($0.81) to 3 ($1.99) once
+  its close's session and defect-rater were counted; the Tokens line of Day 25 in
+  `docs/lab-notebook.md` gets that correction.
+- Hand-off: to the maintainer: run the plan-auditor on Phases 17 and 18 and the spec-auditor on
+  this day, or decide they are skipped (D25.1, D26.1). Day 24's hand-off on `--transcripts
+  /claude/projects` (D24.1) still stands.
+- This day leaves no other hand-off. It is Phase 18's only day, and Phase 18 is the last phase
+  plan.md names, so after this close merges the next step is CLAUDE.md's step 6: the
+  plan-auditor on Phase 18, in a new session; plan.md names no next phase for it to read.
+- Blind relabel at the close (`scripts/relabel.py compare`): stage 2 of 2 agree, cause 2 of 2,
+  `made:` 2 of 2; no tag changed.
