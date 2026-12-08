@@ -1059,7 +1059,7 @@
   Corrected at Day 24's close (D24.1): that count read no transcripts; counted with
   `--transcripts /claude/projects`, the file tags 2 rows with Day 23, $1.35.
 
-### Day 24: a config that is not UTF-8 names the file (Phase 16), closed in #NNN
+### Day 24: a config that is not UTF-8 names the file (Phase 16), closed in #182
 
 - **Delivered:** `bearing direction` and `bearing page` with a `--config` whose bytes are not
   UTF-8 print "bearing: cannot read config <cfg>: not UTF-8", exit 1 with an empty stdout, and
@@ -1071,7 +1071,7 @@
   #168 (C24.7 at its re-pinned base). The close replayed all 6, and each failed its check;
   none needed an `at`. C24.1–C24.3 rest on their tests, seen red on `4bfcd44`.
 - **PRs:** 4 at the day-spec rung: the spec (#121, shared with Days 19 to 23), a spec change
-  recording the day's empty audit (#179), Track A (#181) and the close (#NNN). No Track 0.
+  recording the day's empty audit (#179), Track A (#181) and the close (#182). No Track 0.
 - **Defects:** 2 in the Notes.
 
   | Field | Count |
