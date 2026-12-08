@@ -441,6 +441,40 @@ not UTF-8, as they do for a config that is not TOML. Day 24; it changes Day 8's 
   for `direction` and for `page`, each exit 1 with an empty stdout, and `page` writes no
   `--out` file; `tests/test_config.py` passes unedited.
 
+### Phase 17 — A `--config` that is a directory
+**Goal:** `bearing direction` and `bearing page` say a config path is a directory when it is
+one, instead of saying there is no config there. Day 25; it changes Day 8's `_read` in
+`bearing/direction/config.py` again, after Day 24.
+- Today `direction --config DIR` and `page --config DIR`, DIR a directory that exists, print
+  "bearing: no config at DIR: pass --config FILE", exit 1: `_read`'s `is_file` check reads a
+  directory as a missing file.
+- It becomes "bearing: cannot read config DIR: is a directory", DIR as given, the prefix
+  Day 24's and the `TOMLDecodeError` line have, raised by `_read` as a `ConfigError` before
+  the file is opened, and so before the store is looked for. A path that does not exist keeps
+  "bearing: no config at PATH: pass --config FILE", the default `bearing.toml` included.
+- **Done when:** every check is a test under `tests/`. A directory as `--config` gives its exact
+  line for `direction` and for `page`, each exit 1 with an empty stdout, and `page` writes no
+  `--out` file; `tests/test_config.py`, `tests/test_direction_cli.py` and
+  `tests/test_page_cli.py`, which pin the missing-config line, pass unedited.
+
+### Phase 18 — `--prs` and `--out` that are directories
+**Goal:** `ingest --prs` and `page --out` naming a directory print one line that says so, the
+same on every OS. Day 26; it changes `ingest` and `page` in `bearing/cli.py`, after Day 20's
+`--prs` lines and Day 23's `--out` line.
+- Today, on Windows, `ingest --prs DIR` prints "bearing: cannot read DIR: Permission denied"
+  (Linux: "Is a directory"), and `page --out DIR` prints "bearing: cannot write DIR: [Errno 13]
+  Permission denied: 'DIR'", the path a second time in Python's quoting, which Day 23 cuts to
+  "bearing: cannot write DIR: Permission denied" (Linux: "Is a directory"). Windows' reason
+  names the wrong cause.
+- They become "bearing: cannot read DIR: is a directory" and "bearing: cannot write DIR: is a
+  directory", DIR as given, from a check for a directory before the file is opened, not from
+  the OS's reason. `ingest` still reads `--prs` before the store is opened, so it leaves no
+  store behind. Every other OS error keeps Day 20's and Day 23's `exc.strerror or exc`.
+- **Done when:** every check is a test under `tests/`. `ingest --prs` naming a directory prints
+  exactly its line, exits 1 with an empty stdout and creates no `--data` directory; `page --out`
+  naming a directory prints exactly its line and exits 1 with an empty stdout; Days 20 and 23's
+  tests pass unedited.
+
 ## Stopping points
 
 - **Day 4 (Phase 1) is a stopping point.** Is the changelog of the kit's 91 PRs useful enough to
@@ -501,6 +535,34 @@ kit's repository). For it to count:
 ## Course corrections
 
 <!-- Added by plan-change PRs, newest first. Empty at the start. -->
+
+### 2026-12-08: Course correction before the driver's Day 18 trial: Phases 17 and 18, one day each
+
+The agentic-workflow-driver's Day 18 trial runs it at level 3 on Bearing, and Days 23 and 24
+are the last days the plan has. The maintainer adds two phases of one small day each, Days 25
+and 26, with one track each, so the trial has days past them. Their specs follow this PR, one
+spec PR per day, Day 25 first.
+
+1. **Found by running `bearing`,** on `main` at `3d20b2b` (#159 merged) with Python 3.12.10 on
+   Windows, with a directory where a file is expected: each phase's "Today" lines are what it
+   printed. The Linux reasons ("Is a directory") are Python's text for `EISDIR`, not run here.
+2. **Order.** Day 25 changes `_read`, which Day 24 changes first; Day 26 changes the `--prs`
+   and `--out` handlers Days 20 and 23 wrote. So Day 25 depends on Day 24 and Day 26 on
+   Day 25, and they run in this order.
+3. **Decisions made here so the days need none,** the maintainer's by this PR's merge: the three
+   wordings above, word for word; "is a directory" in lower case, from a check made before the
+   file is opened, so it reads the same on every OS; a path that does not exist keeps its line.
+4. **No criterion is replaced.** The tests that pin "no config at" give a path that does not
+   exist, and Day 23's C23.1 an `--out` in a directory that does not exist; both stay.
+5. **Holds this PR breaks.** C23.6 and C24.7 require `git diff --exit-code --name-only 1472abc
+   -- .github .claude scripts pyproject.toml plan.md` to print nothing. #157 to #159 already
+   broke them (`.github`, `.claude`, `scripts`), and this PR adds `plan.md`. The driver's own
+   Day 23 and Day 24 spec-change PRs move each base to the `main` they start from; this PR
+   opens no re-pin PR. Days 25 and 26 take this PR's merge commit as their base.
+6. **Specs written ahead of their day,** as item 5 of the course correction after Day 15's
+   track A: against `main` after this PR merges, before the code of Days 23 and 24 has merged;
+   each day's spec-auditor run reads its spec against `main` as it is then.
+7. **Not chosen.** Porting the kit's `track-breaks.yml` stays out of these phases.
 
 ### 2026-11-21: Course correction after Day 15's track A: Phases 11 to 16, one day each
 
@@ -924,3 +986,5 @@ The phases are broken into day specs in [`specs/`](specs/). Read
 15. Phase 14: Day 22.
 16. Phase 15: Day 23.
 17. Phase 16: Day 24.
+18. Phase 17: Day 25.
+19. Phase 18: Day 26.
