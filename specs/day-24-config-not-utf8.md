@@ -173,6 +173,11 @@ ruff check . && ruff format --check .
 - **Defect** D24.2 — found: Track A · cause: environment · made: none · same-as: D23.5 ·
   `ruff check .` failed locally with EXE002 errors (79 in #181, 80 at the close), from the
   checkout's file modes and on no line the day wrote; CI's check passed.
+- **Defect** D24.3 — found: self · cause: process · made: Day 24 · The close first ticked
+  C24.1–C24.3 with only their `Test:` lines, which give a pytest path; `scripts/evidence.py`
+  reads a named test only as `Class.test_name`, and these criteria have no break, so CI's
+  rehearsal of the closing merge failed "C24.1 proved by nothing" for all three. Each now has
+  an `Evidence:` line with the command run at the close.
 - Phase 16's first-day audits are on record: the plan-auditor on Phases 15 and 16, in issue
   #176 (session `f90b3ebc-28d5-42ca-96f4-3b14d3ad65b5`, "no plan change", 2 findings), and the
   day's audit in #179. The first finding, "fix before Day 24's close", is D24.1, fixed here.
@@ -214,7 +219,7 @@ ruff check . && ruff format --check .
 - This day leaves no other hand-off. It is Phase 16's only day, so after this close merges the
   next step is CLAUDE.md's step 6: the plan-auditor on Phase 16 and on Phase 17, in a new
   session.
-- Blind relabel at the close (`scripts/relabel.py compare`): stage 2 of 2 agree, cause 2 of
-  2, `made:` 2 of 2. No disagreement; no tag changed. The rater marked D24.1 mixed (process,
+- Blind relabel at the close (`scripts/relabel.py compare`): stage 3 of 3 agree, cause 3 of
+  3, `made:` 3 of 3 (rerun after D24.3 was added). No disagreement; no tag changed. The rater marked D24.1 mixed (process,
   with an environment part: the missing default directory); its cause stays `process`, since
   the step was run without the option the hand-off named.
