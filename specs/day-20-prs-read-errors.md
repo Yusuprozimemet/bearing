@@ -227,6 +227,8 @@ ruff check . && ruff format --check .
   re-counted the same from `git diff --numstat dac5747 bb167c0`.
 - `docs/dashboard/token-usage.json`, refreshed at the close, is unchanged: 87 rows, from
   2026-10-28 to 2026-11-21, $361.85; it tags no row with Day 20.
+  Corrected at Day 24's close (D24.1): that refresh read no transcripts; counted with
+  `--transcripts /claude/projects`, the file tags 2 rows with Day 20, $0.97.
 - This day leaves no new hand-off. It is Phase 12's only day, so after this close merges the
   next step is CLAUDE.md's step 6: the plan-auditor on Phase 12 and on Phase 13, in a new
   session.
