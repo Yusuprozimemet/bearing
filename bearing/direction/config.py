@@ -18,6 +18,8 @@ def _is_prefix_list(value):
 
 def _read(path):
     # load_config and load_rules read the file the same way, so they give the same messages.
+    if Path(path).is_dir():
+        raise ConfigError(f"cannot read config {path}: is a directory")
     if not Path(path).is_file():
         raise ConfigError(f"no config at {path}: pass --config FILE")
     try:
