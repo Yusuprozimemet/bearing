@@ -1104,6 +1104,42 @@
 - **Tokens:** `docs/dashboard/token-usage.json`, refreshed at the close with `--transcripts
   /claude/projects`, holds 119 rows, from 2026-10-28 to 2026-12-08, $392.76. It tags one row
   with Day 24 (2026-12-08, $0.84), counted part-way through the close.
+  Correction at Day 25's close: the refreshed file tags 2 rows with Day 24 ($4.49 together), the
+  close's session counted in full.
+
+### Day 25: a `--config` that is a directory says so (Phase 17), closed in #<close>
+
+- **Delivered:** `bearing direction` and `bearing page` with a `--config` that is a directory
+  print "bearing: cannot read config <cfg>: is a directory", exit 1 with an empty stdout, and
+  `page` writes no `--out`; before, both said "no config at <cfg>: pass --config FILE" (#183).
+  A path that does not exist keeps that line, the default `bearing.toml` included. No contract,
+  golden file or migration changed. `pytest -q`: 156 passed, 131 subtests passed.
+- **Criteria:** 6 of 6 ticked: 3 `new` and 3 `hold`.
+- **Breaks on purpose:** 6, all in `specs/breaks/day-25.json`: 1 in #183 and 5 in #161. The
+  close replayed all 6, and each failed its check; none needed an `at`. C25.1–C25.3 were seen
+  red on `3c9034a` again at the close.
+- **PRs:** 3 at the day-spec rung: the spec (#161), Track A (#183) and the close (#<close>). No
+  spec change and no Track 0.
+- **Defects:** 2 in the Notes.
+
+  | Field | Count |
+  | --- | --- |
+  | found: close | 1 |
+  | found: Track A | 1 |
+  | cause: process | 1 |
+  | cause: environment | 1 |
+
+  D25.1: the day started Phase 17 with no record of the plan-auditor on Phases 16 and 17 or of
+  the day's spec-auditor; the close found it from the issues and PRs since #182. D25.2 is the
+  local `ruff` mode-bit failure again (same as D24.2). The blind relabel agreed on 2 of 2
+  stages, causes and `made:` tags; no tag changed.
+- **Human interventions:** none: a driver started #183's session and the close's.
+- **Hand-offs:** to the maintainer: run or waive the audits D25.1 names. Day 24's
+  `--transcripts` hand-off still stands. Phase 17 ends with this close: next is the
+  plan-auditor on Phases 17 and 18 (CLAUDE.md, step 6).
+- **Tokens:** `docs/dashboard/token-usage.json`, refreshed at the close with `--transcripts
+  /claude/projects`, holds 122 rows, from 2026-10-28 to 2026-12-08, $397.88. It tags 2 rows
+  with Day 25 (2026-12-08, $0.81 together), counted part-way through the close.
 
 ## What is being measured
 
