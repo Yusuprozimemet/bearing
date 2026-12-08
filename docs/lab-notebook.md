@@ -1107,7 +1107,7 @@
   Correction at Day 25's close: the refreshed file tags 2 rows with Day 24 ($4.49 together), the
   close's session counted in full.
 
-### Day 25: a `--config` that is a directory says so (Phase 17), closed in #<close>
+### Day 25: a `--config` that is a directory says so (Phase 17), closed in #185
 
 - **Delivered:** `bearing direction` and `bearing page` with a `--config` that is a directory
   print "bearing: cannot read config <cfg>: is a directory", exit 1 with an empty stdout, and
@@ -1118,7 +1118,7 @@
 - **Breaks on purpose:** 6, all in `specs/breaks/day-25.json`: 1 in #183 and 5 in #161. The
   close replayed all 6, and each failed its check; none needed an `at`. C25.1–C25.3 were seen
   red on `3c9034a` again at the close.
-- **PRs:** 3 at the day-spec rung: the spec (#161), Track A (#183) and the close (#<close>). No
+- **PRs:** 3 at the day-spec rung: the spec (#161), Track A (#183) and the close (#185). No
   spec change and no Track 0.
 - **Defects:** 2 in the Notes.
 
