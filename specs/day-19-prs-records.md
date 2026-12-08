@@ -254,6 +254,8 @@ ruff check . && ruff format --check .
   the close re-counted 233 insertions and 1 deletion.
 - `docs/dashboard/token-usage.json`, refreshed at the close, is unchanged: 87 rows, from
   2026-10-28 to 2026-11-21, $361.85; it tags no row with Day 19.
+  Corrected at Day 24's close (D24.1): that refresh read no transcripts; counted with
+  `--transcripts /claude/projects`, the file tags 3 rows with Day 19, $1.44.
 - This day leaves no new hand-off. It is Phase 11's only day, so after this close merges the
   next step is CLAUDE.md's step 6: the plan-auditor on Phase 11 and on Phase 12, in a new
   session.

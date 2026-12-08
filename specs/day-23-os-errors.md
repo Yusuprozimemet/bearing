@@ -212,6 +212,8 @@ ruff check . && ruff format --check .
   (`bearing/cli.py` 4+/2−, `tests/test_os_errors.py` 87+).
 - `docs/dashboard/token-usage.json`, refreshed at the close, is unchanged: 87 rows, from
   2026-10-28 to 2026-11-21, $361.85; it tags no row with Day 23.
+  Corrected at Day 24's close (D24.1): that refresh read no transcripts; counted with
+  `--transcripts /claude/projects`, the file tags 2 rows with Day 23, $1.35.
 - This day leaves no new hand-off. It is Phase 15's only day, so after this close merges the
   next step is CLAUDE.md's step 6: the plan-auditor on Phase 15 and on Phase 16, in a new
   session.
