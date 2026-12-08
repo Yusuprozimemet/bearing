@@ -178,6 +178,10 @@ ruff check . && ruff format --check .
   reads a named test only as `Class.test_name`, and these criteria have no break, so CI's
   rehearsal of the closing merge failed "C24.1 proved by nothing" for all three. Each now has
   an `Evidence:` line with the command run at the close.
+- **Defect** D24.4 — found: review · cause: process · made: Day 24 · The close's token
+  refresh changed Day 15's rows too (2 rows, $0.47, to 3 rows, $1.47), but it corrected only the
+  Tokens lines of Days 16 to 23, so Day 15's line still gave the old count; the review of #182
+  found it, and Day 15's line now has its correction.
 - Phase 16's first-day audits are on record: the plan-auditor on Phases 15 and 16, in issue
   #176 (session `f90b3ebc-28d5-42ca-96f4-3b14d3ad65b5`, "no plan change", 2 findings), and the
   day's audit in #179. The first finding, "fix before Day 24's close", is D24.1, fixed here.
@@ -211,15 +215,20 @@ ruff check . && ruff format --check .
 - `docs/dashboard/token-usage.json`, refreshed at the close with `--transcripts
   /claude/projects` (D24.1), now holds 119 rows, from 2026-10-28 to 2026-12-08, $392.76 (was 87
   rows to 2026-11-21, $361.85). It tags rows with each of Days 15 to 24; Day 24's one row
-  (2026-12-08, $0.84) was counted part-way through this close. The Tokens lines of Days 16 to
-  23 in `docs/lab-notebook.md` each get a correction with their day's rows.
+  (2026-12-08, $0.84) was counted part-way through this close. The Tokens lines of Days 15 to
+  23 in `docs/lab-notebook.md` each get a correction with their day's rows: Day 15's file went
+  from 2 rows ($0.47) to 3 ($1.47) once the close's session was counted.
 - Hand-off: to the maintainer, for CLAUDE.md step 3: in the driver's container, run
   `python scripts/token-usage.py --transcripts /claude/projects`, and check that the day's rows
   appear before committing (Day 14's hand-off, D14.5, still unapplied; D24.1).
 - This day leaves no other hand-off. It is Phase 16's only day, so after this close merges the
   next step is CLAUDE.md's step 6: the plan-auditor on Phase 16 and on Phase 17, in a new
   session.
-- Blind relabel at the close (`scripts/relabel.py compare`): stage 3 of 3 agree, cause 3 of
-  3, `made:` 3 of 3 (rerun after D24.3 was added). No disagreement; no tag changed. The rater marked D24.1 mixed (process,
-  with an environment part: the missing default directory); its cause stays `process`, since
-  the step was run without the option the hand-off named.
+- Blind relabel at the close (`scripts/relabel.py compare`), rerun after D24.3 and D24.4 were
+  added: stage 3 of 4 agree, cause 4 of 4, `made:` 4 of 4. One disagreement, tag kept: D24.1
+  (rater: before code, not an escape). The auditor did find it before Track A, which
+  `found: auditor` records; its `made:` is Day 16, so it is an escape from Days 16 to 23 whatever
+  `found:` says (`specs/README.md`). The earlier runs, on 2 and 3 entries, read D24.1 as an
+  escape. The rater marked D24.1 mixed (process, with an environment part: the missing default
+  directory); its cause stays `process`, since the step was run without the option the hand-off
+  named.
