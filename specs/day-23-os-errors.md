@@ -65,7 +65,7 @@ exist: their breaks ran in the spec PR for Days 19 to 24.
 Tick each box in the closing PR once its evidence is in it; under a box left unticked, write
 `Not proven: <why>` (`specs/README.md`, "Evidence at the close").
 
-- [ ] C23.1 **new** — `--out` in a directory that does not exist names it once. On the ingested
+- [x] C23.1 **new** — `--out` in a directory that does not exist names it once. On the ingested
       fixture, `page <repo> --data <store> --config tests/fixtures/bearing.toml --out <out>`,
       `<out>` the path `missing/x.html` under the class's temporary directory, `missing` not
       made, returns 1, its stdout is empty, its stderr is exactly
@@ -75,7 +75,8 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Red today: "bearing: cannot write <out>: [Errno 2] No such file or directory: '<out>'",
       the second path in Python's quoting, its backslashes doubled on Windows.
       Test: `tests/test_os_errors.py::OsErrorsTest::test_out_missing_dir`.
-- [ ] C23.2 **new** — A file where the store's directory should be names it once. With `<file>`
+      broken: page's write error printed as {exc} → 1 failed in 2.40s (#174)
+- [x] C23.2 **new** — A file where the store's directory should be names it once. With `<file>`
       a file under the class's temporary directory holding the bytes `x`,
       `ingest <repo> --prs <the fixture's prs.json> --data <file>` returns 1, its stdout is
       empty, its stderr is one line that starts "bearing: cannot open store at <file>: " and
@@ -83,7 +84,8 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Red today: "bearing: cannot open store at <file>: [WinError 183] Cannot create a file
       when that file already exists: '<file>'" (Linux: "[Errno 17] File exists: '<file>'").
       Test: `tests/test_os_errors.py::OsErrorsTest::test_data_is_a_file`.
-- [ ] C23.3 **hold** — A store that is not a database keeps SQLite's text. With `<data>` a
+      broken: ingest's OSError store line printed as {exc} → 1 failed in 2.05s (#174)
+- [x] C23.3 **hold** — A store that is not a database keeps SQLite's text. With `<data>` a
       directory whose `bearing.db` holds the bytes "not a database, just text",
       `ingest <repo> --prs <the fixture's prs.json> --data <data>` returns 1, its stdout is
       empty, and its stderr is exactly "bearing: cannot open store at <data>: file is not a
@@ -91,25 +93,31 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `tests/test_os_errors.py::OsErrorsTest::test_sqlite_text`.
       Track A's PR breaks it: the `sqlite3.Error` reason taken as `exc.strerror or exc`, which
       a `sqlite3.Error` does not have.
-- [ ] C23.4 **hold** — The two tests that pin these lines' starts pass unedited:
+      broken: the sqlite3.Error reason taken as exc.strerror or exc → 1 failed in 2.24s (#174)
+- [x] C23.4 **hold** — The two tests that pin these lines' starts pass unedited:
       `python -m pytest -q tests/test_broken_store.py tests/test_page_cli.py`
       passes, and
       `git -c core.safecrlf=false diff --exit-code 714412f -- tests/test_broken_store.py tests/test_page_cli.py`
       prints nothing and exits 0.
       The spec PR breaks each half: "cannot write " in `page`'s line reading "cannot save ",
       and a line of `tests/test_broken_store.py` changed.
-- [ ] C23.5 **hold** — No contract changes: `python -m pytest -q tests/contract/` passes, and
+      broken: page's cannot write line reading cannot save → 1 failed, 7 passed, 3 subtests passed in 26.58s (#121)
+      broken: a line of tests/test_broken_store.py changed → import subprocess (#121)
+- [x] C23.5 **hold** — No contract changes: `python -m pytest -q tests/contract/` passes, and
       `git -c core.safecrlf=false diff --exit-code 714412f -- tests/contract/ tests/fixtures/expected/ tests/fixtures/make_repo.py`
       prints nothing and exits 0 (`714412f` is `main` with Day 14's spec merged, #99); and
       `python -m pytest -q` passes.
       The spec PR breaks each half: the page data's version "page-v1" written "page-v0", and a
       line of `tests/contract/test_page.py` changed.
-- [ ] C23.6 **hold** — The day stays in `bearing/` and `tests/`, with no new dependency:
+      broken: the page data's version page-v1 written page-v0 → 1 failed, 6 passed in 45.73s (#121)
+      broken: a line of tests/contract/test_page.py changed → import subprocess (#121)
+- [x] C23.6 **hold** — The day stays in `bearing/` and `tests/`, with no new dependency:
       `git -c core.safecrlf=false diff --exit-code --name-only 5e4df8b -- .github .claude scripts pyproject.toml plan.md ":(exclude).github/workflows/tests.yml"`
       prints nothing and exits 0 (`5e4df8b` is `main` with Phases 17 and 18 planned, #160).
       `.github/workflows/tests.yml` is left out because this day's spec change changes it (In
       scope).
       The spec PR breaks it: a line of `scripts/spec-drift.py` changed.
+      broken: a line of scripts/spec-drift.py changed → scripts/spec-drift.py (#168)
 
 ## Verify
 ```bash
@@ -159,3 +167,65 @@ ruff check . && ruff format --check .
 - No criterion in force pins the text after these lines' starts, so no `Replaces:` line. No
   hand-off ID names this gap: plan.md's Course correction after Day 15's track A, item 1, found
   it by running `bearing`.
+- **Defect** D23.1 — found: Track A · cause: spec · made: Day 23 · C23.6 diffed against
+  `1472abc`, which `main` had already passed: #157 to #160 changed `.claude/`, `.github/`,
+  `scripts/` and `plan.md` after #156, this day's first spec change, merged, and no one
+  re-pinned it, so the hold failed before any code; the driver's Track A session parked, and
+  #168 re-pinned it to `5e4df8b`.
+- **Defect** D23.2 — found: Track A · cause: spec · made: Day 23 · #156 put a
+  `.github/workflows/tests.yml` edit in Track A's In scope while Out of scope and C23.6 kept the
+  day out of `.github/`, so the criterion could not be met as written; #168 left `tests.yml`
+  out of C23.6.
+- **Defect** D23.3 — found: Track A · cause: spec · made: Day 23 · #168 kept the `tests.yml`
+  edit in Track A, though `.github/` is the driver's `human_only` and its push token has no
+  `workflow` scope; Track A wrote the track and parked again (#170), and #171 made the CI line
+  the maintainer's.
+- **Defect** D23.4 — found: close · cause: process · made: Day 23 · Day 23 is Phase 15's first
+  day, but none of its spec changes (#156, #168, #171) records a plan-auditor run on Phase 15 or
+  a spec-auditor run on the day; #168 and #171 name the missing spec-auditor run as a
+  departure. The only audit on record is the spec PR's (#121), against `main` at `8a17f82`.
+  D23.1 is the kind of finding the day's spec-auditor run exists to catch.
+- Closed on `main` at `e40a118` (Linux under WSL, Python 3.13.5), branch
+  `day-23/close-the-day`, after `python -m pip install -e ".[dev]"` as `tests.yml` does.
+  `python -m pytest -q` printed "149 passed, 131 subtests passed", the spec's count;
+  `tests/test_os_errors.py` "3 passed"; `tests/test_broken_store.py tests/test_page_cli.py`
+  "8 passed, 3 subtests passed"; `tests/contract/` "7 passed". The `git diff` checks of
+  C23.4–C23.6 each printed nothing and exited 0. `ruff format --check .` printed "129 files
+  already formatted"; `ruff check .` reported 79 errors, every one EXE002, and passed with
+  `--extend-ignore EXE002` (D23.5).
+- Seen red again at the close: `python scripts/seen-red.py --base a398554 -- python -m pytest
+  -q tests/test_os_errors.py::OsErrorsTest::test_out_missing_dir
+  tests/test_os_errors.py::OsErrorsTest::test_data_is_a_file` reported "2 failed in 1.41s",
+  the spec's count; for C23.3's test it reported "The check passed on a398554" ("1 passed in
+  0.93s"), as a `hold` should. `a398554` is `main` just before #174.
+- All 8 breaks in `specs/breaks/day-23.json` were replayed at the close with `scripts/break.py`
+  on `e40a118`'s code; each failed its check and reported what its `broken:` line says, run
+  times aside. C23.1–C23.3's are #174's; C23.4's and C23.5's two each are #121's; C23.6's is
+  #168's, at the re-pinned base with `tests.yml` left out, which replaces #121's break at
+  `1472abc`. None needs an `at`: #174 kept `f"cannot write {args.out}: ` word for word.
+- Phase 15's "Done when" (plan.md): the `--out` line is C23.1 and the `--data` line C23.2,
+  each a test in `tests/test_os_errors.py` that CI's "Tests" check ran on #174, with
+  `python -m pytest -q -rf` from #171; the two tests that pin the lines' starts passing
+  unedited is C23.4. SQLite's text kept, from the Goal, is C23.3.
+- Track A (#174) was written by the implementer on Haiku from the main session's brief. The
+  close re-counted its diff from `git diff --numstat a398554 e40a118`: 93 changed lines
+  (`bearing/cli.py` 4+/2−, `tests/test_os_errors.py` 87+).
+- `docs/dashboard/token-usage.json`, refreshed at the close, is unchanged: 87 rows, from
+  2026-10-28 to 2026-11-21, $361.85; it tags no row with Day 23.
+- This day leaves no new hand-off. It is Phase 15's only day, so after this close merges the
+  next step is CLAUDE.md's step 6: the plan-auditor on Phase 15 and on Phase 16, in a new
+  session.
+- **Defect** D23.5 — found: Track A · cause: environment · made: none · same-as: D21.4 ·
+  `ruff check .` failed locally with EXE002 errors (77 in #174, 79 at the close), from the
+  checkout's file modes and on no line the day wrote; CI's check passed.
+- **Defect** D23.6 — found: Track A · cause: process · made: Day 23 · same-as: D22.7 · Track
+  A's first try at C23.3's break gave `scripts/break.py` a two-line `--find`, which matched
+  nothing on the CRLF tree; `break.py` refused it ("occurs 0 times") and changed nothing, and
+  the break was rerun with a one-line find.
+- Blind relabel at the close (`scripts/relabel.py compare`): stage 3 of 6 agree, cause 6 of
+  6, `made:` 6 of 6. Three disagreements, each tag kept. D23.1 and D23.2 (rater: before code,
+  not Track A): the Track A session did find them before writing code, but it was a track
+  session, not a spec-change PR, that found them; the day's audit stage missed them, which is
+  what `found: Track A` records. D23.4 (rater: before code, not close): #168 and #171 named
+  only their own missing spec-auditor run, as a departure; no PR recorded the missing
+  first-day audits as a defect before the close.
