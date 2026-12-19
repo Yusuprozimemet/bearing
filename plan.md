@@ -475,6 +475,20 @@ same on every OS. Day 26; it changes `ingest` and `page` in `bearing/cli.py`, af
   naming a directory prints exactly its line and exits 1 with an empty stdout; Days 20 and 23's
   tests pass unedited.
 
+### Phase 19 — A `--data` that is a file
+**Goal:** `bearing ingest --data FILE`, FILE a file that exists, says the store's path is not a
+directory, the same on every OS. Day 27; it changes `ingest` in `bearing/cli.py`, after Day 23's
+"cannot open store at" lines.
+- Today, on Windows, `ingest REPO --data FILE` prints "bearing: cannot open store at FILE:
+  Cannot create a file when that file already exists" (Linux: "File exists"), exit 1: the OS's
+  reason from `open_store`'s `mkdir`, which names the wrong cause.
+- It becomes "bearing: cannot open store at FILE: not a directory", FILE as given, from a check
+  for a file made before the store is opened, not from the OS's reason. FILE is left as it was.
+  Every other error of the store keeps Day 23's lines.
+- **Done when:** every check is a test under `tests/`. `ingest --data` naming a file prints
+  exactly its line, exits 1 with an empty stdout and leaves the file's bytes as they were; Day
+  23's `tests/test_os_errors.py` and `tests/test_broken_store.py` pass unedited.
+
 ## Stopping points
 
 - **Day 4 (Phase 1) is a stopping point.** Is the changelog of the kit's 91 PRs useful enough to
@@ -535,6 +549,31 @@ kit's repository). For it to count:
 ## Course corrections
 
 <!-- Added by plan-change PRs, newest first. Empty at the start. -->
+
+### 2026-12-19: Course correction before the driver's Day 24 trial: Phase 19, one day
+
+The agentic-workflow-driver's Day 24 runs one Day of Bearing with every command sent from
+Telegram, and Day 26 is the last day the plan has. The maintainer adds one phase of one small
+day, Day 27, with one track. Its spec follows this PR.
+
+1. **Found by running `bearing`,** on `main` at `c29e381` (#187 merged) with Python 3.12.10 on
+   Windows, with a file where the store's directory is expected: the phase's "Today" line is
+   what it printed. The Linux reason ("File exists") is Python's text for `EEXIST`, not run
+   here.
+2. **Order.** Day 27 changes `ingest`'s store lines, which Day 23 wrote and Day 26 left as they
+   were. It depends on nothing open.
+3. **Decisions made here so the day needs none,** the maintainer's by this PR's merge: the
+   wording above, word for word; "not a directory" in lower case, from a check made before the
+   store is opened, so it reads the same on every OS; a `--data` that does not exist is still
+   made, as today.
+4. **No criterion is replaced.** Day 23's `test_data_is_a_file` checks only the line's start,
+   its one newline and that the file is left; the new line keeps all three.
+5. **Holds this PR breaks.** Day 26's C26.6 requires `git diff --exit-code --name-only 5e4df8b
+   -- ... plan.md` to print nothing; Day 26 is closed, and this PR changes `plan.md`. Day 27
+   takes this PR's merge commit as its base.
+6. **Not chosen.** `changelog`, `timeline`, `direction` and `page` with a `--data` that is a file
+   say "no store at FILE\bearing.db: run bearing ingest first", also not the cause; they stay
+   out of this phase.
 
 ### 2026-12-08: Course correction before the driver's Day 18 trial: Phases 17 and 18, one day each
 
@@ -988,3 +1027,4 @@ The phases are broken into day specs in [`specs/`](specs/). Read
 17. Phase 16: Day 24.
 18. Phase 17: Day 25.
 19. Phase 18: Day 26.
+20. Phase 19: Day 27.
