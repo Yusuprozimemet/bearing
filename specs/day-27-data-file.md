@@ -190,6 +190,10 @@ ruff check . && ruff format --check .
   reads only a criterion's own `Evidence:` line and would have flagged all four as
   `evidence_missing`. The maintainer's review of #199 caught it; each now has an `Evidence:`
   line.
+- **Defect** D27.5 — found: review · cause: process · made: Day 27 · the close gave Day 27's
+  tagged token rows as "$1.42 together" in the Notes, the lab notebook and #199's body: the
+  four costs rounded to cents one by one and then added. Summed unrounded they are $1.4257,
+  $1.43. The maintainer's review of #199 caught it; the three places now say $1.43.
 - Closed on `main` at `17a22dd` (Linux under WSL, Python 3.13.5), branch
   `day-27/close-the-day`, after `python -m pip install -e ".[dev]"` as `tests.yml` does.
   `python -m pytest -q` printed "162 passed, 131 subtests passed", the spec's count;
@@ -224,7 +228,7 @@ ruff check . && ruff format --check .
   `tests/test_data_file.py` 43+), as their PRs said.
 - `docs/dashboard/token-usage.json`, refreshed at the close with `--transcripts
   /claude/projects`, now holds 131 rows, from 2026-10-28 to 2026-12-20, $406.17 (was 124 rows,
-  $400.74). It tags 4 rows with Day 27 ($1.42 together: 2 main, 2 implementer), counted
+  $400.74). It tags 4 rows with Day 27 ($1.43 together: 2 main, 2 implementer), counted
   part-way through this close; 2 main rows on 2026-12-19 and 2026-12-20 ($2.20 together) carry
   no day. Day 26's rows went from 1 ($0.87) to 2 ($2.68) once its close's session and
   defect-rater were counted; the Tokens line of Day 26 in `docs/lab-notebook.md` gets that
@@ -246,3 +250,5 @@ ruff check . && ruff format --check .
   the session stop.
   Re-run after D27.4 was added, on 4 entries: stage 4 of 4 agree, cause 3 of 4, `made:` 4 of
   4; the one disagreement is D27.1's cause again, kept as above.
+  Re-run after D27.5 was added, on 5 entries: stage 5 of 5 agree, cause 4 of 5, `made:` 5 of
+  5; again only D27.1's cause differs, kept as above.
