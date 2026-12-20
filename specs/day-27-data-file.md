@@ -68,20 +68,26 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
 `<repo>` is the fixture's repository, `<prs>` its `prs.json` and `<file>` the file `setUpClass`
 wrote.
 
-- [ ] C27.1 **new** — `ingest` says `--data` is not a directory and leaves the file.
+- [x] C27.1 **new** — `ingest` says `--data` is not a directory and leaves the file.
       `ingest <repo> --prs <prs> --data <file>` returns 1, its stdout is empty, its stderr is
       exactly "bearing: cannot open store at <file>: not a directory" and a line feed (`<file>`
       as given), and `<file>` still holds the bytes `x`.
       Red today: "bearing: cannot open store at <file>: Cannot create a file when that file
       already exists" on Windows (Linux: "File exists").
       Test: `tests/test_data_file.py::DataFileTest::test_data_file`.
-- [ ] C27.2 **new** — The check comes before the store is opened. In-process,
+      Evidence: `python -m pytest -q tests/test_data_file.py::DataFileTest::test_data_file` passed at
+      the close on `17a22dd`, and failed on `632461b`, `main` before #198 (seen red, #198).
+      broken: ingest's --data file check never taken → 2 failed in 3.57s (#198)
+- [x] C27.2 **new** — The check comes before the store is opened. In-process,
       `bearing.cli.main` with C27.1's arguments and `bearing.cli.open_store` patched to raise
       `AssertionError` returns 1 with nothing written to stdout, and stderr is exactly C27.1's
       line.
       Red today: the call raises the patch's `AssertionError`, on every OS.
       Test: `tests/test_data_file.py::DataFileTest::test_not_opened`.
-- [ ] C27.3 **hold** — The tests that pin the store's other lines pass unedited:
+      Evidence: `python -m pytest -q tests/test_data_file.py::DataFileTest::test_not_opened` passed at
+      the close on `17a22dd`, and failed on `632461b`, `main` before #198 (seen red, #198).
+      broken: ingest's --data file check never taken → 2 failed in 3.57s (#198)
+- [x] C27.3 **hold** — The tests that pin the store's other lines pass unedited:
       `python -m pytest -q tests/test_os_errors.py tests/test_broken_store.py`
       passes, and
       `git -c core.safecrlf=false diff --exit-code f206a33 -- tests/test_os_errors.py tests/test_broken_store.py`
@@ -93,17 +99,22 @@ wrote.
       This spec's PR breaks each half: the store's `sqlite3.Error` line's reason taken as
       `{exc!r}`, and a line of `tests/test_os_errors.py` changed. (The `OSError` line's break is
       C27.6's: after Track A no test of these two files reaches that line.)
-- [ ] C27.4 **hold** — No contract changes: `python -m pytest -q tests/contract/` passes, and
+      broken: the store's sqlite3.Error line's reason taken as {exc!r} → 1 failed, 4 passed, 3 subtests passed in 13.98s (#191)
+      broken: a line of tests/test_os_errors.py changed → import subprocess (#191)
+- [x] C27.4 **hold** — No contract changes: `python -m pytest -q tests/contract/` passes, and
       `git -c core.safecrlf=false diff --exit-code 714412f -- tests/contract/ tests/fixtures/expected/ tests/fixtures/make_repo.py tests/fixtures/bearing.toml`
       prints nothing and exits 0 (`714412f` is `main` with Day 14's spec merged, #99); and
       `python -m pytest -q` passes.
       This spec's PR breaks each half: the page data's version "page-v1" written "page-v0", and
       a line of `tests/contract/test_page.py` changed.
-- [ ] C27.5 **hold** — The day stays in `bearing/` and `tests/`, with no new dependency:
+      broken: the page data's version "page-v1" written "page-v0" → 1 failed, 6 passed in 46.32s (#191)
+      broken: a line of tests/contract/test_page.py changed → import subprocess (#191)
+- [x] C27.5 **hold** — The day stays in `bearing/` and `tests/`, with no new dependency:
       `git -c core.safecrlf=false diff --exit-code --name-only f206a33 -- .github .claude scripts pyproject.toml plan.md`
       prints nothing and exits 0.
       This spec's PR breaks it: a line of `plan.md` changed.
-- [ ] C27.6 **hold** — A `--data` under a file still gets the store's `OSError` line.
+      broken: a line of plan.md changed → plan.md (#191)
+- [x] C27.6 **hold** — A `--data` under a file still gets the store's `OSError` line.
       `ingest <repo> --prs <prs> --data <file>/sub` returns 1, its stdout is empty, its stderr
       is one line that starts "bearing: cannot open store at <file>/sub: " (as given; on Windows
       the separator prints as `\`) and holds
@@ -113,6 +124,7 @@ wrote.
       not a file.
       Track 0's PR breaks it: the store's `OSError` line's reason taken as `{exc}`.
       Test: `tests/test_data_file.py::DataFileTest::test_parent_is_a_file`.
+      broken: ingest's OSError store line printed as {exc} → 1 failed in 1.50s (#194)
 
 ## Verify
 ```bash
@@ -142,3 +154,71 @@ ruff check . && ruff format --check .
   which in the Notes. No criterion is replaced: C23.2's line is unchanged and C27.6 holds it.
 - This Day is run by the agentic-workflow-driver's Day 24 trial, every command sent from
   Telegram (plan.md, Course correction before the driver's Day 24 trial).
+- **Defect** D27.1 — found: auditor · cause: process · made: Day 27 · the spec did not carry
+  Day 24's hand-off D24.1 (`python scripts/token-usage.py --transcripts /claude/projects` at the
+  close, in the driver's container), which until now only Days 24 to 26's Notes held. The
+  plan-auditor on Phase 18's end and Phase 19, run by the driver before Track 0 (issue #192,
+  finding 1), marked it "fix before Day 27's close". No spec-change PR followed; this close ran
+  the command with `--transcripts /claude/projects`.
+- **Defect** D27.2 — found: Track 0 · cause: environment · made: none · same-as: D26.2 ·
+  `ruff check .` failed locally with EXE002 errors (82 in #194, 81 in #198 and at the close),
+  from the WSL checkout's file modes and on no line the day wrote; CI's check passed.
+- **Defect** D27.3 — found: close · cause: process · made: Day 27 · the driver parked Track A
+  twice: issue #195, its session (`f6716ccc`) stopped on `day-27/track-a-data-file` at
+  `632461b` with nothing committed, and issue #196, the run log naming that session with no
+  end. The maintainer closed both from Telegram, and a later session opened #198. The close
+  found it in the issues since #191; no track's PR says why the first session stopped.
+- Closed on `main` at `17a22dd` (Linux under WSL, Python 3.13.5), branch
+  `day-27/close-the-day`, after `python -m pip install -e ".[dev]"` as `tests.yml` does.
+  `python -m pytest -q` printed "162 passed, 131 subtests passed", the spec's count;
+  `tests/test_data_file.py` "3 passed"; `tests/test_os_errors.py tests/test_broken_store.py`
+  "5 passed, 3 subtests passed"; `tests/contract/` "7 passed". The three `git diff` checks of
+  C27.3–C27.5 each printed nothing and exited 0; their bases needed no re-pin.
+  `ruff format --check .` printed "134 files already formatted"; `ruff check .` reported 81
+  errors and passed with `--extend-ignore EXE002`, so every one is EXE002 (D27.2).
+- Seen red again at the close: `python scripts/seen-red.py --base 632461b -- python -m pytest
+  -q tests/test_data_file.py::DataFileTest::test_data_file
+  tests/test_data_file.py::DataFileTest::test_not_opened` reported "2 failed in 0.74s", the
+  spec's count, on Linux, so C27.1 is red there too (the spec-auditor's open point, #191's
+  finding 2). `632461b` is `main` just before #198.
+- All 7 breaks in `specs/breaks/day-27.json` were replayed at the close with `scripts/break.py`
+  on `17a22dd`'s code, and each failed its check with the report its PR recorded, run times
+  aside: 1 from #198 (under C27.1 and C27.2), 5 from #191 and 1 from #194. The entries were
+  copied by script from the raw PR bodies (`gh pr view <n> --json body`), not retyped. None
+  needs an `at`.
+- C23.2's hand-off: neither edit was made. Day 23's break, run on `17a22dd`'s code, passed with
+  the break in ("1 passed"), as the spec said. But the replay runs each day's breaks in a
+  worktree at that day's own closing commit (`scripts/evidence.py`), and Day 23's is `84629d1`,
+  where `test_data_is_a_file` still reaches the `OSError` line; the plan-auditor said the same
+  (#192, finding 2). At the close, `python scripts/evidence.py specs/day-23-os-errors.md --ref
+  main` on `17a22dd` printed "ok    C23.2 broken: ingest's OSError store line printed as {exc}"
+  and "all evidence holds". C27.6's test holds the line on today's code.
+- Phase 19's "Done when" (plan.md): `ingest --data` naming a file is C27.1, the same line on
+  every OS by C27.2, each a test in `tests/test_data_file.py` that CI's "Tests" check ran on
+  #198; Day 23's store lines kept are C27.3 and C27.6.
+- Track 0 (#194) and Track A (#198) were written by the implementer on Haiku from the main
+  session's brief. The close re-counted their diffs with `git diff --numstat`: #194 62 changed
+  lines (`tests/test_data_file.py` 62+), #198 45 (`bearing/cli.py` 2+,
+  `tests/test_data_file.py` 43+), as their PRs said.
+- `docs/dashboard/token-usage.json`, refreshed at the close with `--transcripts
+  /claude/projects`, now holds 131 rows, from 2026-10-28 to 2026-12-20, $406.17 (was 124 rows,
+  $400.74). It tags 4 rows with Day 27 ($1.42 together: 2 main, 2 implementer), counted
+  part-way through this close; 2 main rows on 2026-12-19 and 2026-12-20 ($2.20 together) carry
+  no day. Day 26's rows went from 1 ($0.87) to 2 ($2.68) once its close's session and
+  defect-rater were counted; the Tokens line of Day 26 in `docs/lab-notebook.md` gets that
+  correction.
+- Hand-off: to the maintainer: the plan-auditor on Phase 17's end and the spec-auditor on Day
+  26 are still neither run nor waived (D25.1, D26.1; #192, finding 3). A `--data` whose parent
+  is a file still prints the OS's reason ("Not a directory" on Linux, "Cannot create a file
+  when that file already exists" on Windows), and the read commands with a `--data` that is a
+  file say "no store at ..."; no day owns either (#192, finding 4). D24.1's `--transcripts
+  /claude/projects` still stands for every close the driver runs.
+- Phase 19 is the last phase plan.md names, and Day 27 its only day: after this close merges
+  the next step is CLAUDE.md's step 6, the plan-auditor on Phase 19, in a new session.
+- Blind relabel at the close (`scripts/relabel.py compare`): stage 3 of 3 agree, cause 1 of 3,
+  `made:` 2 of 3. D27.1's cause kept `process` (rater: `spec`): no criterion was wrong or
+  missing a case; what the spec left out was a hand-off about running a script, the record
+  around the code. D27.3's cause and `made:` changed from `environment` and `none` to the
+  rater's `process` and `Day 27`: a Day 27 track session stopped with no PR and no record of
+  why, which README's `process` names ("a track announced and never opened"), whatever made
+  the session stop.

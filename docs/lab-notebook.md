@@ -1181,6 +1181,49 @@
 - **Tokens:** `docs/dashboard/token-usage.json`, refreshed at the close with `--transcripts
   /claude/projects`, holds 124 rows, from 2026-10-28 to 2026-12-08, $400.74. It tags 1 row
   with Day 26 (2026-12-08, $0.87), counted part-way through the close.
+  Correction at Day 27's close: the refreshed file tags 2 rows with Day 26 ($2.68 together), the
+  close's session and its defect-rater counted in full.
+
+### Day 27: a `--data` that is a file says so (Phase 19), closed in the closing PR
+
+- **Delivered:** `bearing ingest --data FILE`, FILE a file that exists, prints "bearing: cannot
+  open store at FILE: not a directory", exit 1 with an empty stdout, from a check for a file
+  before the store is opened, so the line is the same on every OS; the file is left as it was
+  (#198). A `--data` under a file still gets Day 23's `OSError` line, now pinned by its own test
+  (#194). No contract, golden file or migration changed. `pytest -q`: 162 passed, 131 subtests
+  passed.
+- **Criteria:** 6 of 6 ticked: 2 `new` and 4 `hold`.
+- **Breaks on purpose:** 7, all in `specs/breaks/day-27.json`: 5 in #191, 1 in #194 and 1 in
+  #198. The close replayed all 7, and each failed its check; none needed an `at`. C27.1 and
+  C27.2 were seen red on `632461b` again at the close, on Linux. Day 23's C23.2 break no longer
+  bites on today's code but still replays at Day 23's close, so its entry was left as it was.
+- **PRs:** 5: the plan change (#190), the spec (#191), Track 0 (#194),
+  Track A (#198) and the close. No spec-change PR.
+- **Defects:** 3 in the Notes.
+
+  | Field | Count |
+  | --- | --- |
+  | found: auditor | 1 |
+  | found: Track 0 | 1 |
+  | found: close | 1 |
+  | cause: process | 2 |
+  | cause: environment | 1 |
+
+  D27.1: the spec did not carry D24.1's `--transcripts` hand-off; the plan-auditor caught it
+  (#192) and the close applied it. D27.2 is the local `ruff` mode-bit failure again (same as
+  D26.2). D27.3: the driver parked Track A twice (#195, #196) after its first session stopped
+  with no PR. The blind relabel agreed on 3 of 3 stages, 1 of 3 causes and 2 of 3 `made:` tags;
+  D27.3's cause and `made:` changed to the rater's, D27.1's cause was kept.
+- **Human interventions:** the maintainer chose the day and the Track 0 hold test (#191), and
+  closed the driver's park issues #192, #195 and #196 from Telegram.
+- **Hand-offs:** to the maintainer: the plan-auditor on Phase 17's end and the spec-auditor on
+  Day 26 are still neither run nor waived; a `--data` under a file and the read commands with a
+  `--data` file keep their lines, owned by no day. D24.1's `--transcripts` hand-off still
+  stands. Phase 19 ends with this close: next is the plan-auditor on Phase 19 (CLAUDE.md, step
+  6).
+- **Tokens:** `docs/dashboard/token-usage.json`, refreshed at the close with `--transcripts
+  /claude/projects`, holds 131 rows, from 2026-10-28 to 2026-12-20, $406.17. It tags 4 rows
+  with Day 27 ($1.42 together), counted part-way through the close.
 
 ## What is being measured
 
