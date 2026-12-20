@@ -99,6 +99,11 @@ wrote.
       This spec's PR breaks each half: the store's `sqlite3.Error` line's reason taken as
       `{exc!r}`, and a line of `tests/test_os_errors.py` changed. (The `OSError` line's break is
       C27.6's: after Track A no test of these two files reaches that line.)
+      Evidence: `python -m pytest -q tests/test_os_errors.py tests/test_broken_store.py` printed
+      "5 passed, 3 subtests passed" at the close on `17a22dd`, and
+      `git -c core.safecrlf=false diff --exit-code f206a33 -- tests/test_os_errors.py tests/test_broken_store.py`
+      printed nothing and exited 0; the check landed in the spec (#191) and held through #194
+      and #198.
       broken: the store's sqlite3.Error line's reason taken as {exc!r} → 1 failed, 4 passed, 3 subtests passed in 13.98s (#191)
       broken: a line of tests/test_os_errors.py changed → import subprocess (#191)
 - [x] C27.4 **hold** — No contract changes: `python -m pytest -q tests/contract/` passes, and
@@ -107,12 +112,20 @@ wrote.
       `python -m pytest -q` passes.
       This spec's PR breaks each half: the page data's version "page-v1" written "page-v0", and
       a line of `tests/contract/test_page.py` changed.
+      Evidence: `python -m pytest -q tests/contract/` printed "7 passed" and `python -m pytest -q`
+      "162 passed, 131 subtests passed" at the close on `17a22dd`, and
+      `git -c core.safecrlf=false diff --exit-code 714412f -- tests/contract/ tests/fixtures/expected/ tests/fixtures/make_repo.py tests/fixtures/bearing.toml`
+      printed nothing and exited 0; the check landed in the spec (#191) and held through #194
+      and #198.
       broken: the page data's version "page-v1" written "page-v0" → 1 failed, 6 passed in 46.32s (#191)
       broken: a line of tests/contract/test_page.py changed → import subprocess (#191)
 - [x] C27.5 **hold** — The day stays in `bearing/` and `tests/`, with no new dependency:
       `git -c core.safecrlf=false diff --exit-code --name-only f206a33 -- .github .claude scripts pyproject.toml plan.md`
       prints nothing and exits 0.
       This spec's PR breaks it: a line of `plan.md` changed.
+      Evidence: `git -c core.safecrlf=false diff --exit-code --name-only f206a33 -- .github .claude scripts pyproject.toml plan.md`
+      printed nothing and exited 0 at the close on `17a22dd`; the check landed in the spec (#191)
+      and held through #194 and #198.
       broken: a line of plan.md changed → plan.md (#191)
 - [x] C27.6 **hold** — A `--data` under a file still gets the store's `OSError` line.
       `ingest <repo> --prs <prs> --data <file>/sub` returns 1, its stdout is empty, its stderr
@@ -124,6 +137,9 @@ wrote.
       not a file.
       Track 0's PR breaks it: the store's `OSError` line's reason taken as `{exc}`.
       Test: `tests/test_data_file.py::DataFileTest::test_parent_is_a_file`.
+      Evidence: `python -m pytest -q tests/test_data_file.py::DataFileTest::test_parent_is_a_file`
+      passed at the close on `17a22dd`, after Track A's check (#198); the test landed in Track 0
+      (#194).
       broken: ingest's OSError store line printed as {exc} → 1 failed in 1.50s (#194)
 
 ## Verify
@@ -168,6 +184,12 @@ ruff check . && ruff format --check .
   `632461b` with nothing committed, and issue #196, the run log naming that session with no
   end. The maintainer closed both from Telegram, and a later session opened #198. The close
   found it in the issues since #191; no track's PR says why the first session stopped.
+- **Defect** D27.4 — found: review · cause: process · made: Day 27 · the close first ticked
+  C27.3–C27.6 with only their `broken:` lines under them, the commands run at the close and the
+  PR each check landed in left in the Notes, against CLAUDE.md step 3; `scripts/spec-drift.py`
+  reads only a criterion's own `Evidence:` line and would have flagged all four as
+  `evidence_missing`. The maintainer's review of #199 caught it; each now has an `Evidence:`
+  line.
 - Closed on `main` at `17a22dd` (Linux under WSL, Python 3.13.5), branch
   `day-27/close-the-day`, after `python -m pip install -e ".[dev]"` as `tests.yml` does.
   `python -m pytest -q` printed "162 passed, 131 subtests passed", the spec's count;
@@ -222,3 +244,5 @@ ruff check . && ruff format --check .
   rater's `process` and `Day 27`: a Day 27 track session stopped with no PR and no record of
   why, which README's `process` names ("a track announced and never opened"), whatever made
   the session stop.
+  Re-run after D27.4 was added, on 4 entries: stage 4 of 4 agree, cause 3 of 4, `made:` 4 of
+  4; the one disagreement is D27.1's cause again, kept as above.

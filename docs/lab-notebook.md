@@ -1199,23 +1199,27 @@
   bites on today's code but still replays at Day 23's close, so its entry was left as it was.
 - **PRs:** 5: the plan change (#190), the spec (#191), Track 0 (#194),
   Track A (#198) and the close. No spec-change PR.
-- **Defects:** 3 in the Notes.
+- **Defects:** 4 in the Notes.
 
   | Field | Count |
   | --- | --- |
   | found: auditor | 1 |
   | found: Track 0 | 1 |
   | found: close | 1 |
-  | cause: process | 2 |
+  | found: review | 1 |
+  | cause: process | 3 |
   | cause: environment | 1 |
 
   D27.1: the spec did not carry D24.1's `--transcripts` hand-off; the plan-auditor caught it
   (#192) and the close applied it. D27.2 is the local `ruff` mode-bit failure again (same as
   D26.2). D27.3: the driver parked Track A twice (#195, #196) after its first session stopped
-  with no PR. The blind relabel agreed on 3 of 3 stages, 1 of 3 causes and 2 of 3 `made:` tags;
-  D27.3's cause and `made:` changed to the rater's, D27.1's cause was kept.
+  with no PR. D27.4: the close first ticked C27.3–C27.6 with no `Evidence:` line, caught in
+  the maintainer's review of #199. The blind relabel agreed on 3 of 3 stages, 1 of 3 causes and 2 of 3 `made:` tags;
+  D27.3's cause and `made:` changed to the rater's, D27.1's cause was kept. Re-run with D27.4: 4 of 4
+  stages, 3 of 4 causes, 4 of 4 `made:` tags; D27.1's cause kept again.
 - **Human interventions:** the maintainer chose the day and the Track 0 hold test (#191), and
-  closed the driver's park issues #192, #195 and #196 from Telegram.
+  closed the driver's park issues #192, #195 and #196 from Telegram; in review, asked for the
+  missing `Evidence:` lines of C27.3–C27.6 (D27.4).
 - **Hand-offs:** to the maintainer: the plan-auditor on Phase 17's end and the spec-auditor on
   Day 26 are still neither run nor waived; a `--data` under a file and the read commands with a
   `--data` file keep their lines, owned by no day. D24.1's `--transcripts` hand-off still
