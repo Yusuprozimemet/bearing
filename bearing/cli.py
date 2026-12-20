@@ -270,6 +270,8 @@ def main(argv=None) -> int:
             file=sys.stderr,
         )
 
+    if Path(args.data).is_file():  # before open_store; the OS's reason differs by OS
+        return _fail(f"cannot open store at {args.data}: not a directory")
     result = map_history(commits, records)
     try:
         conn = open_store(args.data)
