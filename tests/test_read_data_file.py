@@ -74,3 +74,48 @@ class ReadDataFileTest(unittest.TestCase):
             err(r), f"bearing: cannot open store at {self.file}: not a directory\n"
         )
         self.assertEqual(self.file.read_bytes(), b"x")
+
+    def test_timeline(self):
+        r = self.bearing("timeline", ".", "--data", self.file)
+        self.assertEqual(r.returncode, 1)
+        self.assertEqual(r.stdout, b"")
+        self.assertEqual(
+            err(r), f"bearing: cannot open store at {self.file}: not a directory\n"
+        )
+        self.assertEqual(self.file.read_bytes(), b"x")
+
+    def test_direction(self):
+        r = self.bearing(
+            "direction",
+            ".",
+            "--data",
+            self.file,
+            "--config",
+            REPO / "tests" / "fixtures" / "bearing.toml",
+        )
+        self.assertEqual(r.returncode, 1)
+        self.assertEqual(r.stdout, b"")
+        self.assertEqual(
+            err(r), f"bearing: cannot open store at {self.file}: not a directory\n"
+        )
+        self.assertEqual(self.file.read_bytes(), b"x")
+
+    def test_page(self):
+        out = Path(self.tmp.name) / "page-new-out"
+        r = self.bearing(
+            "page",
+            ".",
+            "--data",
+            self.file,
+            "--config",
+            REPO / "tests" / "fixtures" / "bearing.toml",
+            "--out",
+            out,
+        )
+        self.assertEqual(r.returncode, 1)
+        self.assertEqual(r.stdout, b"")
+        self.assertEqual(
+            err(r), f"bearing: cannot open store at {self.file}: not a directory\n"
+        )
+        self.assertEqual(self.file.read_bytes(), b"x")
+        self.assertFalse(out.exists())
