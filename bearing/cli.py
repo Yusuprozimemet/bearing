@@ -46,6 +46,8 @@ def _date(value: str) -> datetime.date:
 
 def _changelog(args) -> int:
     # Never creates the store: a missing file is an error, not an empty changelog.
+    if Path(args.data).is_file():
+        return _fail(f"cannot open store at {args.data}: not a directory")
     db = Path(args.data) / "bearing.db"
     if not db.is_file():
         return _fail(f"no store at {db}: run bearing ingest first")
