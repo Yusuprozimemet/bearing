@@ -489,6 +489,23 @@ directory, the same on every OS. Day 27; it changes `ingest` in `bearing/cli.py`
   exactly its line, exits 1 with an empty stdout and leaves the file's bytes as they were; Day
   23's `tests/test_os_errors.py` and `tests/test_broken_store.py` pass unedited.
 
+### Phase 20 — The read commands with a `--data` that is a file
+**Goal:** `changelog`, `timeline`, `direction` and `page` with `--data FILE`, FILE a file that
+exists, say the store's path is not a directory, as `ingest` does since Day 27. Day 28; it
+changes the four commands in `bearing/cli.py`, before their "no store at" lines.
+- Today, on every OS, each of the four prints "bearing: no store at FILE\bearing.db: run
+  bearing ingest first" (`/` on Linux), exit 1: it looks for the store inside FILE, which names
+  the wrong cause.
+- It becomes "bearing: cannot open store at FILE: not a directory", FILE as given, Day 27's
+  line word for word, from a check for a file made before the store is looked for. FILE is
+  left as it was, and `page` writes no `--out`. `direction` and `page` still read the config
+  first, so a missing or broken config is still said before the store. A `--data` that does not
+  exist, or a directory with no `bearing.db`, keeps the "no store at" line.
+- **Done when:** every check is a test under `tests/`. Each of the four commands with `--data`
+  naming a file prints exactly its line, exits 1 with an empty stdout and leaves the file's
+  bytes as they were; `tests/test_stderr.py`, `tests/test_timeline_cli.py`,
+  `tests/test_direction_cli.py` and `tests/test_page_cli.py` pass unedited.
+
 ## Stopping points
 
 - **Day 4 (Phase 1) is a stopping point.** Is the changelog of the kit's 91 PRs useful enough to
@@ -549,6 +566,31 @@ kit's repository). For it to count:
 ## Course corrections
 
 <!-- Added by plan-change PRs, newest first. Empty at the start. -->
+
+### 2026-12-21: Course correction before the driver's Day 25 trial: Phase 20, one day
+
+The agentic-workflow-driver's Day 25 runs one more Day of Bearing from Telegram, with nobody at
+the PC, and Day 27 is the last day the plan has. The maintainer adds one phase of one day, Day
+28, with two tracks after a Track 0, so the trial counts at least two waits between a merge and
+the next step. Its spec follows this PR.
+
+1. **Found by running `bearing`,** on `main` at `4d9f6c5` (#199 merged) with Python 3.12.10 on
+   Windows, with a file where the store's directory is expected: the phase's "Today" line is
+   what all four commands printed, `direction` and `page` with a config. The Linux separator is
+   `pathlib`'s, not run here.
+2. **Order.** Day 28 finishes what Phase 19 left out (its item 6): the four commands' store
+   lines, which Day 27 left as they were. It depends on nothing open.
+3. **Decisions made here so the day needs none,** the maintainer's by this PR's merge: Day 27's
+   line word for word; the config still read first by `direction` and `page`; a `--data` that
+   does not exist keeps the "no store at" line; two tracks, `changelog` in the first and
+   `timeline`, `direction` and `page` in the second.
+4. **No criterion is replaced.** The tests that name "no store at" pass a path that does not
+   exist or an empty directory, never a file (`tests/test_stderr.py:64-88`,
+   `tests/test_timeline_cli.py:176`, `tests/test_direction_cli.py:190`,
+   `tests/test_page_cli.py:162`).
+5. **Holds this PR breaks.** Day 27's C27.5 requires `plan.md` unchanged after `f206a33`, as
+   Day 26's C26.6 did; Day 27 is closed, and this PR changes `plan.md`. Day 28 takes this PR's
+   merge commit as its base.
 
 ### 2026-12-19: Course correction before the driver's Day 24 trial: Phase 19, one day
 
@@ -1028,3 +1070,4 @@ The phases are broken into day specs in [`specs/`](specs/). Read
 18. Phase 17: Day 25.
 19. Phase 18: Day 26.
 20. Phase 19: Day 27.
+21. Phase 20: Day 28.
