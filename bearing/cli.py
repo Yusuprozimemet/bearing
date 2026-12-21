@@ -74,6 +74,8 @@ def _snapshot(args) -> int:
 
 def _timeline(args) -> int:
     # Never creates the store, as changelog: a missing file is an error.
+    if Path(args.data).is_file():
+        return _fail(f"cannot open store at {args.data}: not a directory")
     db = Path(args.data) / "bearing.db"
     if not db.is_file():
         return _fail(f"no store at {db}: run bearing ingest first")
@@ -107,6 +109,8 @@ def _direction(args) -> int:
     except ConfigError as exc:
         return _fail(str(exc))
     # Never creates the store, as timeline: a missing file is an error.
+    if Path(args.data).is_file():
+        return _fail(f"cannot open store at {args.data}: not a directory")
     db = Path(args.data) / "bearing.db"
     if not db.is_file():
         return _fail(f"no store at {db}: run bearing ingest first")
@@ -135,6 +139,8 @@ def _page(args) -> int:
     except ConfigError as exc:
         return _fail(str(exc))
     # Never creates the store, as timeline: a missing file is an error.
+    if Path(args.data).is_file():
+        return _fail(f"cannot open store at {args.data}: not a directory")
     db = Path(args.data) / "bearing.db"
     if not db.is_file():  # before open_store, which would create one
         return _fail(f"no store at {db}: run bearing ingest first")
