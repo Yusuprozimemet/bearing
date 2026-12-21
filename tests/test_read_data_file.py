@@ -1,4 +1,4 @@
-"""The read commands with a --data that is a file: direction and page read their config before the store."""
+"""The read commands with a --data that is a file: they say it is not a directory, and direction and page read their config before the store."""
 
 import os
 import subprocess
@@ -65,3 +65,12 @@ class ReadDataFileTest(unittest.TestCase):
         self.assertTrue(e.strip().endswith(": pass --config FILE"), e)
         self.assertEqual(self.file.read_bytes(), b"x")
         self.assertFalse(out.exists())
+
+    def test_changelog(self):
+        r = self.bearing("changelog", "--data", self.file)
+        self.assertEqual(r.returncode, 1)
+        self.assertEqual(r.stdout, b"")
+        self.assertEqual(
+            err(r), f"bearing: cannot open store at {self.file}: not a directory\n"
+        )
+        self.assertEqual(self.file.read_bytes(), b"x")
